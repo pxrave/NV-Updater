@@ -1,6 +1,6 @@
 ﻿Option Strict On
 Imports System.Environment
-Imports Newtonsoft.Json
+Imports System.Text.Json
 
 Public Class Settings
     Public Class ApplicationSettings
@@ -63,23 +63,59 @@ Public Class Settings
     Public Shared AppConfigJson As String = AppConfigFolder + "nvu_config.json"
     Public Shared Config As Settings
 
+    ' Same JSON layout as before (public fields + properties, names case-insensitive), so existing
+    ' nvu_config.json files written by older versions keep working.
+    Private Shared ReadOnly JsonOptions As New JsonSerializerOptions With {
+        .WriteIndented = True,
+        .IncludeFields = True,
+        .PropertyNameCaseInsensitive = True,
+        .AllowTrailingCommas = True,
+        .ReadCommentHandling = JsonCommentHandling.Skip
+    }
+
+    Private Shared Function CreateDefault() As Settings
+        Return New Settings() With {
+            .application = New Settings.ApplicationSettings(),
+            .info = New Settings.InfoSettings(),
+            .update = New Settings.UpdateSettings()
+        }
+    End Function
+
+    ' Reads the config. A missing, empty or damaged file never crashes the app: defaults are used and the
+    ' damaged file is kept as .bad so nothing gets lost.
     Public Shared Function Read() As Settings
-        If System.IO.File.Exists(AppConfigJson) Then
+        If Not System.IO.File.Exists(AppConfigJson) Then Return CreateDefault()
+
+        Try
             Dim json As String = System.IO.File.ReadAllText(AppConfigJson)
-            Return JsonConvert.DeserializeObject(Of Settings)(json)
-        Else
-            Return New Settings() With {
-                .application = New Settings.ApplicationSettings(),
-                .info = New Settings.InfoSettings(),
-                .update = New Settings.UpdateSettings()
-            }
-        End If
+            Dim result As Settings = JsonSerializer.Deserialize(Of Settings)(json, JsonOptions)
+            If result Is Nothing Then Return CreateDefault()
+            If result.application Is Nothing Then result.application = New Settings.ApplicationSettings()
+            If result.info Is Nothing Then result.info = New Settings.InfoSettings()
+            If result.update Is Nothing Then result.update = New Settings.UpdateSettings()
+            Return result
+        Catch ex As Exception
+            Try
+                System.IO.File.Copy(AppConfigJson, AppConfigJson & ".bad", True)
+            Catch
+            End Try
+            Return CreateDefault()
+        End Try
     End Function
 
     Public Shared Sub Save(settings As Settings)
-        Dim json As String = JsonConvert.SerializeObject(settings, Formatting.Indented)
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(AppConfigJson))
+        Dim json As String = JsonSerializer.Serialize(settings, JsonOptions)
         System.IO.File.WriteAllText(AppConfigJson, json)
     End Sub
+
+    ' The driver channel the user follows. Studio is independent of the DCH switch.
+    Public Shared Function CurrentChannel() As DriverChannel
+        If Config IsNot Nothing AndAlso Config.update IsNot Nothing AndAlso Config.update.studio Then
+            Return DriverChannel.Studio
+        End If
+        Return DriverChannel.GameReady
+    End Function
 
     Public Shared Sub ConvertIniJson()
         Dim settings As New Settings() With {

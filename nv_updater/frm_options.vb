@@ -355,17 +355,16 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
 
     Private Sub cb_dch_change(sender As Object, e As EventArgs) Handles cb_dch.CheckedChanged
         'DCH Package check
+        ' Studio drivers are DCH packages, so the Studio option must stay selectable whatever the DCH box says.
+        ' (Before, ticking Studio required unticking DCH, which made the update check end the app.)
         If cb_dch.CheckState = 1 Then
             cb_NGXCore.Checked = False
             cb_NvCamera.Checked = False
             cb_NGXCore.Enabled = False
             cb_NvCamera.Enabled = False
-            cb_studio.Checked = False
-            cb_studio.Enabled = False
         Else
             cb_NGXCore.Enabled = True
             cb_NvCamera.Enabled = True
-            cb_studio.Enabled = True
         End If
     End Sub
 
@@ -416,7 +415,7 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
     End Sub
     Private Sub CustomApp()
         Try
-            Process.Start(tb_runPath.Text, tb_runOptions.Text)
+            ShellStart(tb_runPath.Text, tb_runOptions.Text)
         Catch ex As Exception
             Log("The custom app could not be started for the following reason: " + ex.Message + " The operation is canceled!")
             MsgBox("The custom app could not be started for the following reason: " + ex.Message + " The operation is canceled!", MsgBoxStyle.Critical)

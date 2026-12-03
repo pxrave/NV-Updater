@@ -31,52 +31,52 @@ Public NotInheritable Class frm_about
     End Sub
 
     Private Sub Lbl_licenceLink_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_licenceLink.LinkClicked
-        Dim url As String = “https://creativecommons.org/licenses/by-nc-nd/4.0/“
-        Process.Start(url)
+        Dim url As String = "https://creativecommons.org/licenses/by-nc-nd/4.0/"
+        ShellStart(url)
     End Sub
 
     Private Sub Lbl_icons8_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_icons8.LinkClicked
-        Dim url As String = “https://icons8.de/“
-        Process.Start(url)
+        Dim url As String = "https://icons8.de/"
+        ShellStart(url)
     End Sub
 
     Private Sub Lbl_nUpdate_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) 
-        Dim url As String = “https://www.nupdate.net/“
-        Process.Start(url)
+        Dim url As String = "https://www.nupdate.net/"
+        ShellStart(url)
     End Sub
 
     Private Sub Lbl_htmlpack_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_htmlpack.LinkClicked
-        Dim url As String = “https://html-agility-pack.net/“
-        Process.Start(url)
+        Dim url As String = "https://html-agility-pack.net/"
+        ShellStart(url)
     End Sub
 
     Private Sub Btn_config_Click(sender As Object, e As EventArgs) Handles btn_config.Click
-        Process.Start(Settings.AppConfigFolder)
+        ShellStart(Settings.AppConfigFolder)
     End Sub
 
     Private Sub lbl_7zip_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_7zip.LinkClicked
-        Dim url As String = “https://www.7-zip.org/“
-        Process.Start(url)
+        Dim url As String = "https://www.7-zip.org/"
+        ShellStart(url)
     End Sub
 
     Private Sub lbl_tnuc_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_tnuc.LinkClicked
-        Dim url As String = “https://github.com/ElPumpo/TinyNvidiaUpdateChecker“
-        Process.Start(url)
+        Dim url As String = "https://github.com/ElPumpo/TinyNvidiaUpdateChecker"
+        ShellStart(url)
     End Sub
 
     Private Sub lbl_nvslim_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_nvslim.LinkClicked
-        Dim url As String = “https://forums.guru3d.com/threads/nvslimmer-nvidia-driver-slimming-utility.423072/“
-        Process.Start(url)
+        Dim url As String = "https://forums.guru3d.com/threads/nvslimmer-nvidia-driver-slimming-utility.423072/"
+        ShellStart(url)
     End Sub
 
     Private Sub llbl_sysworx_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llbl_sysworx.LinkClicked
-        Dim url As String = “https://www.sys-worx.net/“
-        Process.Start(url)
+        Dim url As String = "https://www.sys-worx.net/"
+        ShellStart(url)
     End Sub
 
     Private Sub pb_donation_Click(sender As Object, e As EventArgs) Handles pb_donation.Click
-        Dim url As String = “https://www.buymeacoffee.com/sysworx“
-        Process.Start(url)
+        Dim url As String = "https://www.buymeacoffee.com/sysworx"
+        ShellStart(url)
     End Sub
 
     Private Sub btn_graphic_Click(sender As Object, e As EventArgs) Handles btn_graphic.Click
@@ -84,7 +84,7 @@ Public NotInheritable Class frm_about
     End Sub
 
     Private Sub lbl_metrosuite_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles lbl_metrosuite.LinkClicked
-        Dim url As String = “https://www.vb-paradise.de/index.php/Thread/81271-UPDATE-20-10-2020-MetroSuite-2-0-Holt-euch-den-modernen-Windows-10-Style/?pageNo=1“
-        Process.Start(url)
+        Dim url As String = "https://www.vb-paradise.de/index.php/Thread/81271-UPDATE-20-10-2020-MetroSuite-2-0-Holt-euch-den-modernen-Windows-10-Style/?pageNo=1"
+        ShellStart(url)
     End Sub
 End Class

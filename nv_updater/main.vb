@@ -2,7 +2,6 @@
 Imports System.ComponentModel
 Imports System.Environment
 Imports System.IO
-Imports sw.wsc.update
 Module main
     Public Sub Main()
 
@@ -11,7 +10,25 @@ Module main
         If owned Then
             Application.EnableVisualStyles()
             Application.SetCompatibleTextRenderingDefault(False)
-            Application.Run(New MyContext)
+
+            'an unexpected error in a form is logged and shown, the tray app keeps running
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException)
+            AddHandler Application.ThreadException,
+                Sub(sender As Object, e As System.Threading.ThreadExceptionEventArgs)
+                    LogHelper.ErrorLog("Unhandled error: " & e.Exception.Message & vbCrLf & e.Exception.StackTrace)
+                    MessageBox.Show("An unexpected error occurred and was saved to the error log:" & vbCrLf & e.Exception.Message, "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                End Sub
+
+            Try
+                Application.Run(New MyContext)
+            Catch ex As DriverCheckException
+                'e.g. no NVIDIA card or unsupported Windows: tell the user and exit cleanly
+                LogHelper.ErrorLog("Startup: " & ex.Message)
+                MessageBox.Show(ex.Message & vbCrLf & vbCrLf & "NV Updater will now exit.", "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Information)
+            Catch ex As Exception
+                LogHelper.ErrorLog("Startup error: " & ex.Message & vbCrLf & ex.StackTrace)
+                MessageBox.Show("NV Updater could not start:" & vbCrLf & ex.Message, "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Error)
+            End Try
             mut.ReleaseMutex()
         Else
             MessageBox.Show("A previous instance is already running")
@@ -27,7 +44,6 @@ Public Class MyContext
     Private WithEvents Help As New ToolStripMenuItem("Help", My.Resources.help16)
     Private WithEvents Sep As New ToolStripSeparator
     Private WithEvents Options As New ToolStripMenuItem("Options", My.Resources.settings16)
-    Private WithEvents Update As New ToolStripMenuItem("Check for APP update", My.Resources.updates16)
     Private WithEvents LocalFile As New ToolStripMenuItem("Install a local driver", My.Resources.file16)
     Private WithEvents ExitMenu As New ToolStripMenuItem("Exit", My.Resources.end16)
     Private WithEvents CheckDriver As New System.ComponentModel.BackgroundWorker
@@ -47,12 +63,6 @@ Public Class MyContext
             Directory.CreateDirectory(Settings.AppConfigFolder + "\Logs")
             Directory.CreateDirectory(Settings.AppConfigFolder + "\Download")
         End If
-
-        'WSC Updater Config
-        Updatelib.FileID = 9
-        Updatelib.WSCUrl = "https://www.sys-worx.net"
-        Updatelib.FileBasePackageName = "filebase"
-        Updatelib.StartArgs = "/SILENT"
 
         'convert ini to json if not exists // initial create json config
         If Not File.Exists(Settings.AppConfigJson) And File.Exists(AppConfig) Then
@@ -113,15 +123,8 @@ Public Class MyContext
         logMode = Boolean.Parse(Settings.Config.application.logmode)
         Log("Application started...")
 
-        'check for app update if enabled and internet check is ok
-        Dim autoupdate As Boolean = Boolean.Parse(Settings.Config.application.autoupdate)
-        If autoupdate = True Then
-            If CheckForInternetConnection() = True Then
-                Dim uTest As Boolean = Updatelib.UpdateCheck()
-            Else
-                Log("No Internet-Connection found, APP Update check aborted...")
-            End If
-        End If
+        'NVIDIA card present? (throws DriverCheckException -> message + clean exit in Main)
+        GraphicsInfo()
 
         'Set Variables for OS
         Dim OS As ArrayList = OSInfos()
@@ -129,12 +132,15 @@ Public Class MyContext
         OSVer = OS(1)
         nvOS = OS(2)
 
-        'Check Win10 light/darkmode
-        If OSVer = 10 Or OSVer = 11 Then
-            Dim regKey As Microsoft.Win32.RegistryKey
-            regKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", True)
-            Lightmode = regKey.GetValue("SystemUsesLightTheme")
-            regKey.Close()
+        'Check Win10/11 light/darkmode (the key can be missing, default = light)
+        If OSVer = "10" Or OSVer = "11" Then
+            Try
+                Using regKey As Microsoft.Win32.RegistryKey = Microsoft.Win32.Registry.CurrentUser.OpenSubKey("SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize", False)
+                    Lightmode = If(regKey Is Nothing, True, Convert.ToInt32(regKey.GetValue("SystemUsesLightTheme", 1)) <> 0)
+                End Using
+            Catch
+                Lightmode = True
+            End Try
             If Lightmode = True Then
                 Log("Windows 10/11 is using light design mode")
             Else
@@ -153,7 +159,6 @@ Public Class MyContext
         CMS.Items.Add(About)
         CMS.Items.Add(Help)
         CMS.Items.Add(Sep)
-        CMS.Items.Add(Update)
         CMS.Items.Add(LocalFile)
         CMS.Items.Add(Options)
         CMS.Items.Add(ExitMenu)
@@ -231,24 +236,13 @@ Public Class MyContext
         frm_options.Show()
     End Sub
 
-    Private Sub UpdateMenu_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles Update.Click
-        If CheckForInternetConnection() = True Then
-            Dim muTest As Boolean = Updatelib.UpdateCheck()
-            If muTest = False Then
-                MsgBox("No new version was found, you are already using the latest version!", MsgBoxStyle.Information)
-            End If
-        Else
-            MsgBox("No Internet-Connection found, APP Update check aborted.", MsgBoxStyle.Critical)
-        End If
-    End Sub
-
     Private Sub AboutMenu_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles About.Click
         frm_about.Show()
     End Sub
 
     Private Sub HelpMenu_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles Help.Click
-        Dim url As String = “https://www.sys-worx.net/nv-updater-faq-en/“
-        Process.Start(url)
+        Dim url As String = "https://github.com/sysworx/NV-Updater"
+        ShellStart(url)
     End Sub
 
     Private Sub MyContext_ThreadExit(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.ThreadExit
@@ -272,126 +266,127 @@ Public Class MyContext
     End Sub
 
     Public Function CheckForDriver(ByVal mode As String) As ArrayList
+        Driver.Clear()
         Driver.Add(mode)
 
-        'clear the Array
-        If (OnlineInfo IsNot Nothing AndAlso OnlineInfo.Count > 0) Then
-            OnlineInfo.Clear()
-        End If
+        Try
+            If OnlineInfo IsNot Nothing Then OnlineInfo.Clear()
 
-        'Log the Driver settings
-        Dim DrvDCH As Boolean = Boolean.Parse(Settings.Config.update.dchdriver)
-        Dim DrvStudio As Boolean = Boolean.Parse(Settings.Config.update.studio)
-        Dim DrvHotfix As Boolean = Boolean.Parse(Settings.Config.update.hotfix)
+            'Log the Driver settings
+            Dim channel As DriverChannel = Settings.CurrentChannel()
+            Dim DrvDCH As Boolean = Boolean.Parse(Settings.Config.update.dchdriver)
+            Dim DrvHotfix As Boolean = Boolean.Parse(Settings.Config.update.hotfix)
+            'hotfixes only exist for the Game Ready branch, never offer one in Studio-only mode
+            If channel = DriverChannel.Studio Then DrvHotfix = False
 
-        'create nvidia link and check online drivers
-        If CheckForInternetConnection() = True Then
-            log("NVIDIA Update-Check started...")
-            log($"Driver Mode Hotfix = {DrvHotfix.ToString}")
-            log($"Driver Mode DCH = {DrvDCH.ToString}")
-            log($"Driver Mode Studio = {DrvStudio.ToString}")
-            Dim nvGfxLink As String = ProcessDriverLink()
-            log("NVIDIA Link: " + nvGfxLink)
-            OnlineInfo = GetOnlineVersion(nvGfxLink)
-            log("Installed Driver: " + GraphicsInfo(7))
-            log("Online Driver: " + OnlineInfo(0) + " (" + OnlineInfo(4) + " MB)")
-            log("Release-Date: " + OnlineInfo(1))
-            log("NVIDIA Downloadlink: " + OnlineInfo(3))
+            If Not CheckForInternetConnection() Then
+                Driver.Add("NoInternet")
+                Return Driver
+            End If
 
-            'version check
-            If OnlineInfo(0) > GraphicsInfo(7) Then
-                'check if verion is ignored by user
-                If Settings.Config.update.ignore = True And Settings.Config.update.Version = OnlineInfo(0) Then
+            Log("NVIDIA Update-Check started...")
+            Log($"Driver Mode Hotfix = {DrvHotfix}")
+            Log($"Driver Mode DCH = {DrvDCH}")
+            Log($"Driver Mode Studio = {(channel = DriverChannel.Studio)}")
+
+            OnlineInfo = GetOnlineDriver()
+            Dim installed As String = GraphicsInfo()(7).ToString()
+            Dim onlineVersion As String = OnlineInfo(0).ToString()
+            Dim onlineSize As String = OnlineInfo(4).ToString()
+
+            Log("Installed Driver: " + installed)
+            Log("Online Driver: " + onlineVersion + " (" + onlineSize + " MB)")
+            Log("Release-Date: " + OnlineInfo(1).ToString())
+            Log("NVIDIA Downloadlink: " + OnlineInfo(3).ToString())
+
+            If DriverService.IsNewer(onlineVersion, installed) Then
+                'check if version is ignored by user
+                If Settings.Config.update.ignore = True And Settings.Config.update.Version = onlineVersion Then
                     Log("NVIDIA Update-Check: Update found but user choose to ignore")
                     Driver.Add("NoDriver")
-                    Driver.Add(GraphicsInfo(7))                                         '2: Installed Driver
-                    Driver.Add(OnlineInfo(0) + " (" + OnlineInfo(4) + "MB) [ignored]")  '3: Online Version + Size
+                    Driver.Add(installed)                                               '2: Installed Driver
+                    Driver.Add(onlineVersion + " (" + onlineSize + "MB) [ignored]")    '3: Online Version + Size
                     Driver.Add(OnlineInfo(2))                                           '4: Release Notes
-                    Driver.Add(OnlineInfo(0))
+                    Driver.Add(onlineVersion)                                           '5: Online Version
                 Else
                     updateTimer.Stop()
-                    log("NVIDIA Update-Check: Update found")
+                    Log("NVIDIA Update-Check: Update found")
 
-                    'Set Results
-                    Driver.Add("Normal")                                            '1: New Version available
-                    Driver.Add(GraphicsInfo(7))                                     '2: Installed Driver
-                    Driver.Add(OnlineInfo(0) + " (" + OnlineInfo(4) + "MB)")        '3: Online Version + Size
-                    Driver.Add(OnlineInfo(2))                                       '4: Release Notes
-                    Driver.Add(OnlineInfo(0))                                       '5: Online Version
+                    Driver.Add("Normal")                                                '1: New Version available
+                    Driver.Add(installed)                                               '2: Installed Driver
+                    Driver.Add(onlineVersion + " (" + onlineSize + "MB)")              '3: Online Version + Size
+                    Driver.Add(OnlineInfo(2))                                           '4: Release Notes
+                    Driver.Add(onlineVersion)                                           '5: Online Version
                 End If
-            Else
-                'Check for hotfix
-                Dim HotfixCheck As Boolean = DrvHotfix
-                If HotfixCheck = True Then
-                    Try
-                        Dim Hotfix As ArrayList = getHotfix()
-                        Dim DownloadSize As Double
-                        Dim HotfixFound As Boolean = False
+                Return Driver
+            End If
 
-                        If Hotfix(0) = True Then
-
+            'no newer regular driver: check for a hotfix if enabled
+            Dim HotfixFound As Boolean = False
+            If DrvHotfix Then
+                Try
+                    Dim Hotfix As ArrayList = getHotfix()
+                    If CBool(Hotfix(0)) = True AndAlso DriverService.IsNewer(Hotfix(1).ToString(), installed) Then
+                        If Settings.Config.update.ignore = True And Settings.Config.update.Version = Hotfix(1).ToString() Then
+                            Log("NVIDIA Hotfix-Check: Hotfix found but user choose to ignore")
+                        Else
                             'get downloadsize of the file
-                            Dim r As Net.WebRequest = Net.WebRequest.Create(Hotfix(4))
+                            Dim DownloadSize As Double
+                            Dim r As Net.WebRequest = Net.WebRequest.Create(Hotfix(4).ToString())
                             r.Method = Net.WebRequestMethods.Http.Head
                             Using rsp = r.GetResponse()
                                 DownloadSize = (rsp.ContentLength / 1024) / 1024
                             End Using
                             Dim FileSize As String = Format(DownloadSize, "###,###,##0.00")
 
-                            If Settings.Config.update.ignore = True And Settings.Config.update.Version = Hotfix(1) Then
-                                Log("NVIDIA Hotfix-Check: Hotfix found but user choose to ignore")
-                                Driver.Add("NoDriver")
-                                Driver.Add(GraphicsInfo(7))                                         '2: Installed Driver
-                                Driver.Add(OnlineInfo(0) + " (" + OnlineInfo(4) + "MB) [ignored]")  '3: Online Version + Size
-                                Driver.Add(OnlineInfo(2))                                           '4: Release Notes
-                                Driver.Add(OnlineInfo(0))                                           '5: Online Version
-                            Else
-                                If Hotfix(1) > GraphicsInfo(7) Then
-                                    updateTimer.Stop()
-                                    HotfixFound = True
+                            updateTimer.Stop()
+                            HotfixFound = True
 
-                                    Driver.Add("Hotfix")                                            '1: New Version available
-                                    Driver.Add(GraphicsInfo(7))                                     '2: Installed Driver
-                                    Driver.Add(Hotfix(1) + " [HOTFIX] (" + FileSize + "MB)")        '3: Online Version + Size
-                                    Driver.Add(Hotfix(3))                                           '4: Release Notes
-                                    Driver.Add(Hotfix(1))                                           '5: Online Version
-                                    Driver.Add(Hotfix(4))                                           '6: HotFixURL
+                            Driver.Add("Hotfix")                                            '1: New Version available
+                            Driver.Add(installed)                                           '2: Installed Driver
+                            Driver.Add(Hotfix(1).ToString() + " [HOTFIX] (" + FileSize + "MB)") '3: Online Version + Size
+                            Driver.Add(Hotfix(3))                                           '4: Release Notes
+                            Driver.Add(Hotfix(1))                                           '5: Online Version
+                            Driver.Add(Hotfix(4))                                           '6: HotFixURL
 
-                                    log($"NVIDIA Update-Check: Hotfix found")
-                                    log("Installed Driver: " + GraphicsInfo(7))
-                                    log("Online Driver: " + Hotfix(1) + " [HOTFIX] (" + FileSize + "MB)")
-                                    log("NVIDIA Downloadlink: " + Hotfix(4))
-                                End If
-                                log($"NVIDIA Update-Check: Old hotfix found ({Hotfix(1)})")
-                            End If
+                            Log("NVIDIA Update-Check: Hotfix found")
+                            Log("Online Driver: " + Hotfix(1).ToString() + " [HOTFIX] (" + FileSize + "MB)")
+                            Log("NVIDIA Downloadlink: " + Hotfix(4).ToString())
                         End If
-
-                        If HotfixFound = False Then
-                            Driver.Add("NoDriver")                                          '1: New Version available
-                            Driver.Add(GraphicsInfo(7))                                     '2: Installed Driver
-                            Driver.Add(OnlineInfo(0) + " (" + OnlineInfo(4) + "MB)")        '3: Online Version + Size
-                            Driver.Add(OnlineInfo(2))                                       '4: Release Notes
-                            Driver.Add(OnlineInfo(0))                                       '5: Online Version
-                        End If
-
-                    Catch ex As Exception
-                        MsgBox("There was an error at Hotfix-Check! Error was saved to Logfile" & vbCrLf & ex.Message & vbCrLf & ex.StackTrace)
-                        LogHelper.Errorlog("There was an Error at Hotfix-Check" & vbCrLf & ex.Message & vbCrLf & ex.StackTrace)
-                    End Try
-                Else
-                    log("Hotfix Check is disabled")
-                    Driver.Add("NoDriver")                                          '1: New Version available
-                    Driver.Add(GraphicsInfo(7))                                     '2: Installed Driver
-                    Driver.Add(OnlineInfo(0) + " (" + OnlineInfo(4) + "MB)")        '3: Online Version + Size
-                    Driver.Add(OnlineInfo(2))                                       '4: Release Notes
-                    Driver.Add(OnlineInfo(0))                                       '5: Online Version
-                End If
-
+                    End If
+                Catch ex As Exception
+                    'a broken hotfix page must not break the normal driver check
+                    LogHelper.ErrorLog("There was an Error at Hotfix-Check" & vbCrLf & ex.Message & vbCrLf & ex.StackTrace)
+                    Log("Hotfix check failed: " + ex.Message)
+                End Try
+            Else
+                Log("Hotfix Check is disabled")
             End If
-        Else
-            'log("No Internet-Connection found, Nvidia Update check aborted...")
-            Driver.Add("NoInternet")
-        End If
+
+            If HotfixFound = False Then
+                Driver.Add("NoDriver")                                                  '1: no new version
+                Driver.Add(installed)                                                   '2: Installed Driver
+                Driver.Add(onlineVersion + " (" + onlineSize + "MB)")                  '3: Online Version + Size
+                Driver.Add(OnlineInfo(2))                                               '4: Release Notes
+                Driver.Add(onlineVersion)                                               '5: Online Version
+            End If
+
+        Catch ex As Exception
+            'Never let a failed check take the tray app down: report it and keep running.
+            Log("NVIDIA Update-Check failed: " + ex.Message)
+            If TypeOf ex IsNot DriverCheckException Then
+                LogHelper.ErrorLog("There was an Error at CheckForDriver" & vbCrLf & ex.Message & vbCrLf & ex.StackTrace)
+            Else
+                LogHelper.ErrorLog("Driver check: " + ex.Message)
+            End If
+            Dim keepMode As Object = Driver(0)
+            Driver.Clear()
+            Driver.Add(keepMode)
+            Driver.Add("Error")
+            Driver.Add(ex.Message)
+        End Try
+
+        Return Driver
     End Function
 
 
@@ -400,8 +395,27 @@ Public Class MyContext
     End Sub
 
     Private Sub DriverBackgroundCheck_RunWorkerCompleted(ByVal sender As Object, ByVal e As RunWorkerCompletedEventArgs)
+        'an exception inside the worker must not crash the tray app
+        If e.Error IsNot Nothing Then
+            LogHelper.ErrorLog("Update check worker failed: " & e.Error.Message & vbCrLf & e.Error.StackTrace)
+            ShowNotification(Me, New NotificationEventArgs("Update Check", "The update check failed: " & e.Error.Message, 6000))
+            Driver.Clear()
+            Return
+        End If
+        If Driver.Count < 2 Then
+            Driver.Clear()
+            Return
+        End If
+
         'Log the update mode
         Log($"NVIDIA Update-Check Mode: {Driver(0)} / {Driver(1)}")
+
+        'readable error (no driver for this channel, NVIDIA not reachable, ...)
+        If Driver(1) = "Error" Then
+            ShowNotification(Me, New NotificationEventArgs("Update Check failed", Driver(2).ToString(), 8000))
+            Driver.Clear()
+            Return
+        End If
 
         'if no update write to log
         If Driver(1) = "NoDriver" Then

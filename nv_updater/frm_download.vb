@@ -56,9 +56,10 @@ Public Class frm_download
 
     'set downloadfolder and filename
     Dim dFolder As String = GetFolderPath(SpecialFolder.ApplicationData) + "\" + Application.ProductName.ToString + "\Download\"
-    Dim dFilename As String = OnlineInfo(3).SubString(OnlineInfo(3).LastIndexOf("/") + 1)
+    Dim hasOnlineInfo As Boolean = OnlineInfo IsNot Nothing AndAlso OnlineInfo.Count > 3
+    Dim dFilename As String = If(hasOnlineInfo, OnlineInfo(3).ToString().Substring(OnlineInfo(3).ToString().LastIndexOf("/") + 1), String.Empty)
     Dim savePath As String = dFolder + dFilename
-    Dim url As String = OnlineInfo(3)
+    Dim url As String = If(hasOnlineInfo, OnlineInfo(3).ToString(), String.Empty)
 
     'check admin mode
     Dim identity = WindowsIdentity.GetCurrent()
@@ -83,7 +84,7 @@ Public Class frm_download
         'downloadhandling
         If dch = True And String.IsNullOrEmpty(HotfixUrl) Then
             'url = Replace(OnlineInfo(3), "-whql.exe", "-dch-whql.exe")
-            dFilename = url.Substring(OnlineInfo(3).LastIndexOf("/") + 1)
+            dFilename = url.Substring(url.LastIndexOf("/") + 1)
             savePath = dFolder + dFilename
             log("DCH Driver Mode activated")
         ElseIf dch = True And Not String.IsNullOrEmpty(HotfixUrl) Then
@@ -419,7 +420,7 @@ Public Class frm_download
         log("Starting Setup...")
 
         Try
-            Process.Start(dFolder + "setup.exe", setupOptions).WaitForExit()
+            ShellStart(dFolder + "setup.exe", setupOptions).WaitForExit()
         Catch ex As Exception
             log("The setup could not be started for the following reason: " + ex.Message + " The operation is canceled!")
             MsgBox("The setup could not be started for the following reason: " + ex.Message + " The operation is canceled!", MsgBoxStyle.Critical)
@@ -433,7 +434,7 @@ Public Class frm_download
         Log("Starting Custom App...")
 
         Try
-            Process.Start(runAppPath, runAppOptions)
+            ShellStart(runAppPath, runAppOptions)
         Catch ex As Exception
             Log("The custom app could not be started for the following reason: " + ex.Message + " The operation is canceled!")
             MsgBox("The custom app could not be started for the following reason: " + ex.Message + " The operation is canceled!", MsgBoxStyle.Critical)

@@ -13,6 +13,7 @@ Module LogHelper
     Public Function Log(entry As String) As Boolean
         If logMode Then
             ' Set log file name
+            Directory.CreateDirectory(logFolder)
             Dim logFile = Path.Combine(logFolder, $"{Application.ProductName}log_{Now:ddMMyyyy}.log")
 
             ' Write log file header + entry
@@ -25,7 +26,12 @@ Module LogHelper
                     file.WriteLine($"---- {Application.ProductName} {Application.ProductVersion} Logfile -----------------------------------")
                     file.WriteLine($"Created on {Now}")
                     file.WriteLine($"OS: {My.Computer.Info.OSFullName} {architecture} | Language: {CultureInfo.CurrentCulture}")
-                    file.WriteLine($"Graphics-Card: {GraphicsInfo(3)} | Installed Driver: {GraphicsInfo(7)}")
+                    Try
+                        Dim gfx As ArrayList = GraphicsInfo()
+                        file.WriteLine($"Graphics-Card: {gfx(3)} | Installed Driver: {gfx(7)}")
+                    Catch
+                        file.WriteLine("Graphics-Card: not detected")
+                    End Try
                     file.WriteLine("-------------------------------------------------------------------")
                     file.WriteLine($"{Now} - {entry}")
                 End Using
@@ -44,10 +50,15 @@ Module LogHelper
         ' Set log file name
         Dim logFile = Path.Combine(logFolder, $"{Application.ProductName}log_error{Now:ddMMyyyy}.log")
 
-        ' Write entry
-        Using file = New StreamWriter(logFile, True)
-            file.WriteLine($"{Now} - {entry}")
-        End Using
+        ' Write entry (the folder may not exist yet when the error happens very early)
+        Try
+            Directory.CreateDirectory(logFolder)
+            Using file = New StreamWriter(logFile, True)
+                file.WriteLine($"{Now} - {entry}")
+            End Using
+        Catch
+            ' logging must never be the reason for a crash
+        End Try
 
         Return True
     End Function

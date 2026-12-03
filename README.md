@@ -1,4 +1,4 @@
-# NV Updater (Project is discontinued for now)
+# NV Updater (modernized fork)
 
 NV Updater is a free tool designed to simplify the process of updating Nvidia GeForce graphics card drivers. 
 
@@ -16,9 +16,31 @@ NV Updater is a free tool designed to simplify the process of updating Nvidia Ge
     * Game Ready Drivers (for the latest games)
 3. **Installation:** The selected driver is downloaded and installed. You can remove unwanted components during this process.
 
+## What changed in this version (0.7.0.0)
+
+* **Studio-only mode works:** tick *Studio driver* in the options and the app only ever offers Studio drivers. It no longer
+  needs the DCH box to be unticked (that combination sent an invalid request to NVIDIA and ended the app). If NVIDIA returns
+  no Studio driver, you get a notification - a Game Ready driver is never offered as a replacement.
+* **New driver lookup:** uses NVIDIA's JSON driver service instead of scraping two web pages (less breakage, fewer requests).
+* **No more hard exits:** errors are shown as notifications and written to the error log, the tray app keeps running.
+* **More accurate graphics card detection** (e.g. `RTX 4070` is no longer matched to `RTX 4070 Ti SUPER`) and numeric
+  driver version comparison.
+* **Ported to .NET 8** (`net8.0-windows`), SDK-style project, no `packages.config`, no Newtonsoft.Json.
+* The online self-update (`sw.wsc.update`, a library that was never part of this repository) was removed.
+
+## Build
+
+Requires Windows and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
+
+```
+dotnet build nv_updater\nv_updater.vbproj -c Release
+dotnet publish nv_updater\nv_updater.vbproj -c Release -r win-x64 --self-contained false
+dotnet run --project tests\CoreTests
+```
+
 ## Important Notes
 
-* **.NET Framework 4.7.2 Required:** Make sure .NET Framework 4.7.2 or higher is installed on your system.
+* **.NET 8 Desktop Runtime required** (or publish with `--self-contained true`).
 * **Manual Installation:** NV Updater offers the option to manually install the downloaded driver if the automatic installation fails.
 * **Backup:** It's recommended to create a backup of your current driver before updating.
 

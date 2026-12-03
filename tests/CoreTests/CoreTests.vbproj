@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests for the Windows-independent core (driver lookup, parsing, settings). Run: dotnet run --project tests/CoreTests -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>CoreTests</RootNamespace>
+    <OptionStrict>On</OptionStrict>
+    <NoWarn>$(NoWarn);41999;42016;42017;42018;42019;42020;42021;42022;42032;42036</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\nv_updater\DriverService.vb" Link="DriverService.vb" />
+    <Compile Include="..\..\nv_updater\Settings.vb" Link="Settings.vb" />
+  </ItemGroup>
+
+</Project>

@@ -42,7 +42,7 @@ Public Class frm_update
     End Sub
 
     Private Sub Llbl_Result_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs)
-        Process.Start(vResult)
+        ShellStart(vResult)
     End Sub
 
     Private Sub Llbl_Install_LinkClicked(sender As Object, e As LinkLabelLinkClickedEventArgs) Handles llbl_Install.LinkClicked
