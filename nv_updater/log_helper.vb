@@ -6,7 +6,7 @@ Imports System.IO
 Module LogHelper
 
     Public logMode As Boolean
-    Public updateTimer As New Windows.Forms.Timer
+    Public updateTimer As New System.Windows.Forms.Timer
     ' Set path
     Private ReadOnly logFolder As String = Path.Combine(GetFolderPath(SpecialFolder.ApplicationData), $"{Application.ProductName}\Logs\")
 
