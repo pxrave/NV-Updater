@@ -1,0 +1,44 @@
+name: Build and Release
+
+on:
+  push:
+    tags: ['v*']          # Release wird bei Tags wie v0.7.0 erstellt
+  pull_request:           # bei Pull Requests nur bauen und testen
+  workflow_dispatch:      # manuell startbar (Actions > Run workflow)
+
+permissions:
+  contents: write         # nötig, damit der Workflow ein Release anlegen darf
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Tests (Kernlogik)
+        run: dotnet run --project tests/CoreTests -c Release
+
+      - name: Publish
+        run: dotnet publish nv_updater/nv_updater.vbproj -c Release -r win-x64 --self-contained false -o publish
+
+      - name: ZIP erstellen
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath "NV-Updater-${{ github.ref_name }}-win-x64.zip"
+
+      - name: Build als Artefakt speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: NV-Updater-win-x64
+          path: NV-Updater-*.zip
+
+      - name: GitHub Release erstellen
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: NV-Updater-*.zip
+          generate_release_notes: true
