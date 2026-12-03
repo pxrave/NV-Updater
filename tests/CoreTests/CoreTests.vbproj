@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests for the Windows-independent core (driver lookup, parsing, settings). Run: dotnet run --project tests/CoreTests -->
+  <!-- Tests for the Windows-independent core (driver lookup, parsing, settings). Start from the repo root with: dotnet run and the project path tests/CoreTests -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
