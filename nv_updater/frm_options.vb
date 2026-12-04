@@ -100,7 +100,7 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         cb_rgb.Checked = rgbfix
         cb_dch.Checked = dch
         cb_hotfix.Checked = hotfix
-        cb_studio.Checked = studio
+        cob_driverType.SelectedIndex = If(studio, 1, 0)
         cb_ShieldWirelessController.Checked = ShieldWirelessController
         cb_ShadowPlay.Checked = ShadowPlay
         cb_DisplayOptimus.Checked = DisplayOptimus
@@ -248,7 +248,7 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         Settings.Config.update.hotfix = cb_hotfix.CheckState
 
         'Studio driver
-        Settings.Config.update.studio = cb_studio.CheckState
+        Settings.Config.update.studio = (cob_driverType.SelectedIndex = 1)
 
 
         'ShieldWirelessController
@@ -383,8 +383,9 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
 
     End Sub
 
-    Private Sub cb_studio_change(sender As Object, e As EventArgs) Handles cb_studio.CheckedChanged
-        If cb_studio.CheckState = 1 Then
+    Private Sub cob_driverType_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cob_driverType.SelectedIndexChanged
+        ' hotfixes only exist for Game Ready drivers
+        If cob_driverType.SelectedIndex = 1 Then
             cb_hotfix.Checked = False
             cb_hotfix.Enabled = False
         Else

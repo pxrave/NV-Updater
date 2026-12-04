@@ -41,6 +41,7 @@ Module nvidia_helper
 
         Dim osBuild As Integer = Environment.OSVersion.Version.Build
         Dim found As DriverInfo = Nothing
+        Dim attempts As New System.Text.StringBuilder()
 
         For Each osId As String In DriverService.OsIdCandidates(osBuild, Environment.Is64BitOperatingSystem)
             Dim url As String = DriverService.BuildLookupUrl(nvPSID, nvPFID, osId, channel, dch)
@@ -53,6 +54,9 @@ Module nvidia_helper
                 Throw New DriverCheckException("NVIDIA's driver service could not be reached: " & ex.Message, ex)
             End Try
 
+            attempts.AppendLine(url)
+            attempts.AppendLine("  -> " & If(json.Length > 600, json.Substring(0, 600) & "...", json))
+
             found = DriverService.ParseLookupResponse(json)
             If found IsNot Nothing Then
                 nvOS = osId
@@ -62,9 +66,12 @@ Module nvidia_helper
         Next
 
         If found Is Nothing Then
+            ' keep the raw answers in the error log so a failing lookup can be analysed
+            LogHelper.ErrorLog("Driver lookup returned no driver (psid " & nvPSID & ", pfid " & nvPFID & ")" & vbCrLf & attempts.ToString())
             Throw New DriverCheckException(
                 "NVIDIA lists no " & If(channel = DriverChannel.Studio, "Studio", "Game Ready") &
-                " driver for this graphics card and Windows version.")
+                " driver for this graphics card and Windows version (psid " & nvPSID & ", pfid " & nvPFID & "). " &
+                "Details were written to the error log.")
         End If
 
         DriverService.EnsureChannel(found, channel)

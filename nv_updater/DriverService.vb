@@ -115,12 +115,20 @@ Public Module DriverService
             Dim first As JsonElement = ids(0)
             Dim dl As JsonElement
             If first.ValueKind <> JsonValueKind.Object OrElse Not first.TryGetProperty("downloadInfo", dl) OrElse dl.ValueKind <> JsonValueKind.Object Then
-                Throw New DriverCheckException("NVIDIA's answer contains no download information.")
+                Return Nothing
             End If
+
+            ' downloadInfo.Success = 0 means "no driver for these parameters" (e.g. unknown osID): not an error,
+            ' the caller simply tries the next osID.
+            If GetStr(dl, "Success").Trim() = "0" Then Return Nothing
+
+            Dim version As String = GetStr(dl, "Version").Trim()
+            If version.Length = 0 Then version = GetStr(dl, "DisplayVersion").Trim()
+            If version.Length = 0 Then Return Nothing
 
             Dim info As New DriverInfo With {
                 .Name = Decode(GetStr(dl, "Name")),
-                .Version = GetStr(dl, "Version").Trim(),
+                .Version = version,
                 .ReleaseDate = Decode(GetStr(dl, "ReleaseDateTime")),
                 .ReleaseNotesHtml = Decode(GetStr(dl, "ReleaseNotes")),
                 .DownloadUrl = NormalizeUrl(Decode(GetStr(dl, "DownloadURL"))),
@@ -128,8 +136,8 @@ Public Module DriverService
             }
             info.IsStudio = info.Name.IndexOf("studio", StringComparison.OrdinalIgnoreCase) >= 0
 
-            If String.IsNullOrEmpty(info.Version) OrElse String.IsNullOrEmpty(info.DownloadUrl) Then
-                Throw New DriverCheckException("NVIDIA's answer contains no driver version or download link.")
+            If String.IsNullOrEmpty(info.DownloadUrl) Then
+                Throw New DriverCheckException("NVIDIA's answer lists driver " & info.Version & " but contains no download link.")
             End If
             If Not Uri.IsWellFormedUriString(info.DownloadUrl, UriKind.Absolute) Then
                 Throw New DriverCheckException($"NVIDIA returned an invalid download link ({info.DownloadUrl}).")

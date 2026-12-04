@@ -29,7 +29,8 @@ Partial Class frm_options
         Me.cb_logmode = New System.Windows.Forms.CheckBox()
         Me.cb_autorun = New System.Windows.Forms.CheckBox()
         Me.cb_autoupdate = New System.Windows.Forms.CheckBox()
-        Me.cb_studio = New System.Windows.Forms.CheckBox()
+        Me.cob_driverType = New MetroSuite.MetroComboBox()
+        Me.lbl_driverType = New System.Windows.Forms.Label()
         Me.cb_hotfix = New System.Windows.Forms.CheckBox()
         Me.cb_dch = New System.Windows.Forms.CheckBox()
         Me.cb_ignore = New System.Windows.Forms.CheckBox()
@@ -137,16 +138,35 @@ Partial Class frm_options
         Me.ToolTipHelp.SetToolTip(Me.cb_autoupdate, "NV Updater checks for own program updates at startup.")
         Me.cb_autoupdate.UseVisualStyleBackColor = True
         '
-        'cb_studio
+        'lbl_driverType
         '
-        Me.cb_studio.AutoSize = True
-        Me.cb_studio.Location = New System.Drawing.Point(15, 87)
-        Me.cb_studio.Name = "cb_studio"
-        Me.cb_studio.Size = New System.Drawing.Size(116, 19)
-        Me.cb_studio.TabIndex = 9
-        Me.cb_studio.Text = "Use Studio Driver"
-        Me.ToolTipHelp.SetToolTip(Me.cb_studio, "Installs the studio drivers instead of the normal GameReady drivers.")
-        Me.cb_studio.UseVisualStyleBackColor = True
+        Me.lbl_driverType.AutoSize = True
+        Me.lbl_driverType.Location = New System.Drawing.Point(15, 90)
+        Me.lbl_driverType.Name = "lbl_driverType"
+        Me.lbl_driverType.Size = New System.Drawing.Size(72, 15)
+        Me.lbl_driverType.TabIndex = 10
+        Me.lbl_driverType.Text = "Driver type:"
+        '
+        'cob_driverType
+        '
+        Me.cob_driverType.AccentColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(122, Byte), Integer), CType(CType(204, Byte), Integer))
+        Me.cob_driverType.ArrowColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
+        Me.cob_driverType.BorderColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
+        Me.cob_driverType.DefaultColor = System.Drawing.Color.White
+        Me.cob_driverType.DisabledColor = System.Drawing.Color.FromArgb(CType(CType(250, Byte), Integer), CType(CType(250, Byte), Integer), CType(CType(250, Byte), Integer))
+        Me.cob_driverType.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed
+        Me.cob_driverType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList
+        Me.cob_driverType.FlatStyle = System.Windows.Forms.FlatStyle.Flat
+        Me.cob_driverType.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.cob_driverType.ForeColor = System.Drawing.Color.Black
+        Me.cob_driverType.FormattingEnabled = True
+        Me.cob_driverType.Items.AddRange(New Object() {"Game Ready Driver", "Studio Driver"})
+        Me.cob_driverType.Location = New System.Drawing.Point(110, 85)
+        Me.cob_driverType.Name = "cob_driverType"
+        Me.cob_driverType.SelectionColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(0, Byte), Integer), CType(CType(122, Byte), Integer), CType(CType(204, Byte), Integer))
+        Me.cob_driverType.Size = New System.Drawing.Size(200, 24)
+        Me.cob_driverType.TabIndex = 9
+        Me.ToolTipHelp.SetToolTip(Me.cob_driverType, "Game Ready: newest gaming drivers. Studio: drivers tested for creative applications. Only the selected type is offered.")
         '
         'cb_hotfix
         '
@@ -735,7 +755,8 @@ Partial Class frm_options
         Me.MetroPanelCategory1.Controls.Add(Me.hea_DriverOptions)
         Me.MetroPanelCategory1.Controls.Add(Me.hea_Setup)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_NVModuleTracker)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_studio)
+        Me.MetroPanelCategory1.Controls.Add(Me.cob_driverType)
+        Me.MetroPanelCategory1.Controls.Add(Me.lbl_driverType)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_hotfix)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_nodejs)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_dch)
@@ -1116,7 +1137,8 @@ Partial Class frm_options
     Friend WithEvents cb_HDAudio As CheckBox
     Friend WithEvents cb_NvCamera As CheckBox
     Friend WithEvents cb_hotfix As CheckBox
-    Friend WithEvents cb_studio As CheckBox
+    Friend WithEvents cob_driverType As MetroComboBox
+    Friend WithEvents lbl_driverType As Label
     Friend WithEvents cb_FrameViewSDK As CheckBox
     Friend WithEvents cb_NVModuleTracker As CheckBox
     Friend WithEvents MetroTabControl1 As MetroSuite.MetroTabControl

@@ -39,6 +39,12 @@ Module Program
         Check("empty IDS -> Nothing", DriverService.ParseLookupResponse("{""Success"":""1"",""IDS"":[]}") Is Nothing)
         Check("garbage -> DriverCheckException", Throws(Sub() DriverService.ParseLookupResponse("<html>blocked</html>")))
         Check("missing url -> DriverCheckException", Throws(Sub() DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Version"":""1.0""}}]}")))
+        ' "no driver for these parameters" must be a normal empty result so the next osID can be tried
+        Check("Success=0 -> Nothing (not an error)", DriverService.ParseLookupResponse("{""Success"":""1"",""IDS"":[{""downloadInfo"":{""Success"":""0""}}]}") Is Nothing)
+        Check("no version -> Nothing (not an error)", DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Name"":""x""}}]}") Is Nothing)
+        Check("no downloadInfo -> Nothing", DriverService.ParseLookupResponse("{""IDS"":[{}]}") Is Nothing)
+        Check("DisplayVersion fallback", DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Success"":""1"",""DisplayVersion"":""576.02"",""DownloadURL"":""https://us.download.nvidia.com/a.exe""}}]}").Version = "576.02")
+        Check("numeric Success=1 accepted", DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Success"":1,""Version"":""576.02"",""DownloadURL"":""https://us.download.nvidia.com/a.exe""}}]}").Version = "576.02")
         Check("protocol-relative url", DriverService.ParseLookupResponse(okJson.Replace("http://us.", "//us.")).DownloadUrl.StartsWith("https://us."))
 
         ' ---- Studio-only guard ----
