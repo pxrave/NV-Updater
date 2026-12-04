@@ -3,8 +3,12 @@ Imports System.Management
 Imports HtmlAgilityPack
 Imports System.Globalization
 Imports System.Net
+Imports System.IO
+Imports System.Collections
+Imports System.Text.RegularExpressions
 Imports System.Net.Http
 Imports System.Threading
+Imports System.Xml.Linq
 
 Module nvidia_helper
     Public OSVer As String

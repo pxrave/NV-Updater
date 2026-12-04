@@ -20,7 +20,7 @@
     <OptionInfer>On</OptionInfer>
     <!-- ImageList resources in frm_options.resx still use the .NET 8 supported binary format -->
     <GenerateResourceWarnOnBinaryFormatterUse>false</GenerateResourceWarnOnBinaryFormatterUse>
-    <NoWarn>$(NoWarn);41999;42016;42017;42018;42019;42020;42021;42022;42032;42036;SYSLIB0014</NoWarn>
+    <NoWarn>$(NoWarn);41999;42016;42017;42018;42019;42020;42021;42022;42032;42036;SYSLIB0014;CA1416;BC40000</NoWarn>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
