@@ -82,7 +82,27 @@ Public Module DriverService
             "&beta=0&isWHQL=1&dltype=-1" &
             "&dch=" & If(useDch, "1", "0") &
             "&upCRD=" & studioFlag.ToString(CultureInfo.InvariantCulture) &
-            "&qnf=0&sort1=0&numberOfResults=1"
+            "&qnf=0&sort1=0&numberOfResults=10"
+    End Function
+
+    ''' <summary>
+    ''' All query variants to try for one osID, most specific first. The Studio lookup is sensitive to the exact
+    ''' parameter set, so after the normal query the same parameters NVIDIA's own driver page sends are tried too.
+    ''' </summary>
+    Public Function BuildLookupUrls(psid As String, pfid As String, osId As String, channel As DriverChannel, dch As Boolean) As List(Of String)
+        Dim urls As New List(Of String)
+        urls.Add(BuildLookupUrl(psid, pfid, osId, channel, dch))
+
+        Dim studioFlag As Integer = If(channel = DriverChannel.Studio, 1, 0)
+        urls.Add(AjaxServiceUrl &
+            "?func=DriverManualLookup" &
+            "&psid=" & Uri.EscapeDataString(psid) &
+            "&pfid=" & Uri.EscapeDataString(pfid) &
+            "&osID=" & Uri.EscapeDataString(osId) &
+            "&languageCode=1033&isWHQL=0&beta=null&dltype=-1&dch=1" &
+            "&upCRD=" & studioFlag.ToString(CultureInfo.InvariantCulture) &
+            "&qnf=0&ctk=null")
+        Return urls
     End Function
 
     ''' <summary>
@@ -90,6 +110,10 @@ Public Module DriverService
     ''' Throws DriverCheckException when the answer is not what we expect.
     ''' </summary>
     Public Function ParseLookupResponse(json As String) As DriverInfo
+        Return ParseLookupResponse(json, Nothing)
+    End Function
+
+    Public Function ParseLookupResponse(json As String, channel As DriverChannel?) As DriverInfo
         If String.IsNullOrWhiteSpace(json) Then
             Throw New DriverCheckException("NVIDIA returned an empty answer.")
         End If
@@ -113,6 +137,20 @@ Public Module DriverService
             End If
 
             Dim first As JsonElement = ids(0)
+            If channel.HasValue Then
+                ' several results: take the first one of the wanted channel, otherwise the first one
+                For Each entry As JsonElement In ids.EnumerateArray()
+                    Dim edl As JsonElement
+                    If entry.ValueKind = JsonValueKind.Object AndAlso entry.TryGetProperty("downloadInfo", edl) AndAlso edl.ValueKind = JsonValueKind.Object Then
+                        Dim isStudioEntry As Boolean = Decode(GetStr(edl, "Name")).IndexOf("studio", StringComparison.OrdinalIgnoreCase) >= 0
+                        If isStudioEntry = (channel.Value = DriverChannel.Studio) AndAlso GetStr(edl, "Success").Trim() <> "0" Then
+                            first = entry
+                            Exit For
+                        End If
+                    End If
+                Next
+            End If
+
             Dim dl As JsonElement
             If first.ValueKind <> JsonValueKind.Object OrElse Not first.TryGetProperty("downloadInfo", dl) OrElse dl.ValueKind <> JsonValueKind.Object Then
                 Return Nothing

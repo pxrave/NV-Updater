@@ -28,6 +28,12 @@ Module Program
         Check("GameReady uses upCRD=0", u2.Contains("&upCRD=0") AndAlso u2.Contains("&dch=1"))
         Check("no dtcid=18 anymore", Not u1.Contains("dtcid"))
 
+        ' ---- query variants (Studio lookup falls back to NVIDIA's own parameter set) ----
+        Dim variants As List(Of String) = DriverService.BuildLookupUrls("127", "1015", "135", DriverChannel.Studio, True)
+        Check("two query variants", variants.Count = 2)
+        Check("variant 2 matches NVIDIA's page parameters", variants(1).Contains("&isWHQL=0&beta=null&dltype=-1&dch=1&upCRD=1&qnf=0&ctk=null"))
+        Check("variant 1 asks for 10 results", variants(0).Contains("numberOfResults=10"))
+
         ' ---- JSON parsing ----
         Dim okJson As String = "{""Success"":""1"",""IDS"":[{""downloadInfo"":{""Name"":""NVIDIA Studio Driver"",""Version"":""566.36"",""ReleaseDateTime"":""Tue Nov 26, 2024"",""DownloadURL"":""http://us.download.nvidia.com/Windows/566.36/566.36-desktop-win10-win11-64bit-international-nsd-dch-whql.exe"",""DownloadURLFileSize"":""874.43 MB"",""ReleaseNotes"":""%3Cb%3EFixed%3C%2Fb%3E""}}]}"
         Dim d As DriverInfo = DriverService.ParseLookupResponse(okJson)
@@ -46,6 +52,14 @@ Module Program
         Check("DisplayVersion fallback", DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Success"":""1"",""DisplayVersion"":""576.02"",""DownloadURL"":""https://us.download.nvidia.com/a.exe""}}]}").Version = "576.02")
         Check("numeric Success=1 accepted", DriverService.ParseLookupResponse("{""IDS"":[{""downloadInfo"":{""Success"":1,""Version"":""576.02"",""DownloadURL"":""https://us.download.nvidia.com/a.exe""}}]}").Version = "576.02")
         Check("protocol-relative url", DriverService.ParseLookupResponse(okJson.Replace("http://us.", "//us.")).DownloadUrl.StartsWith("https://us."))
+
+        ' several results: pick the entry of the wanted channel
+        Dim mixed As String = "{""IDS"":[" &
+            "{""downloadInfo"":{""Success"":""1"",""Name"":""GeForce Game Ready Driver"",""Version"":""580.10"",""DownloadURL"":""https://us.download.nvidia.com/gr.exe""}}," &
+            "{""downloadInfo"":{""Success"":""1"",""Name"":""NVIDIA Studio Driver"",""Version"":""576.80"",""DownloadURL"":""https://us.download.nvidia.com/sd.exe""}}]}"
+        Check("channel Studio picks the Studio entry", DriverService.ParseLookupResponse(mixed, DriverChannel.Studio).Version = "576.80")
+        Check("channel GameReady picks the Game Ready entry", DriverService.ParseLookupResponse(mixed, DriverChannel.GameReady).Version = "580.10")
+        Check("no channel -> first entry", DriverService.ParseLookupResponse(mixed).Version = "580.10")
 
         ' ---- Studio-only guard ----
         Dim gr As DriverInfo = DriverService.ParseLookupResponse(okJson.Replace("NVIDIA Studio Driver", "GeForce Game Ready Driver"))

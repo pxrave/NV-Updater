@@ -44,25 +44,27 @@ Module nvidia_helper
         Dim attempts As New System.Text.StringBuilder()
 
         For Each osId As String In DriverService.OsIdCandidates(osBuild, Environment.Is64BitOperatingSystem)
-            Dim url As String = DriverService.BuildLookupUrl(nvPSID, nvPFID, osId, channel, dch)
-            Log("Driver lookup (" & channel.ToString() & "): " & url)
+            For Each url As String In DriverService.BuildLookupUrls(nvPSID, nvPFID, osId, channel, dch)
+                Log("Driver lookup (" & channel.ToString() & "): " & url)
 
-            Dim json As String
-            Try
-                json = Http.GetStringAsync(url).GetAwaiter().GetResult()
-            Catch ex As Exception
-                Throw New DriverCheckException("NVIDIA's driver service could not be reached: " & ex.Message, ex)
-            End Try
+                Dim json As String
+                Try
+                    json = Http.GetStringAsync(url).GetAwaiter().GetResult()
+                Catch ex As Exception
+                    Throw New DriverCheckException("NVIDIA's driver service could not be reached: " & ex.Message, ex)
+                End Try
 
-            attempts.AppendLine(url)
-            attempts.AppendLine("  -> " & If(json.Length > 600, json.Substring(0, 600) & "...", json))
+                attempts.AppendLine(url)
+                attempts.AppendLine("  -> " & If(json.Length > 600, json.Substring(0, 600) & "...", json))
 
-            found = DriverService.ParseLookupResponse(json)
-            If found IsNot Nothing Then
-                nvOS = osId
-                Exit For
-            End If
-            Log("Driver lookup: nothing found for osID " & osId)
+                found = DriverService.ParseLookupResponse(json, channel)
+                If found IsNot Nothing Then
+                    nvOS = osId
+                    Exit For
+                End If
+                Log("Driver lookup: nothing found for osID " & osId)
+            Next
+            If found IsNot Nothing Then Exit For
         Next
 
         If found Is Nothing Then
