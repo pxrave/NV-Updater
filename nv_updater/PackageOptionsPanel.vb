@@ -34,6 +34,9 @@ Public Class PackageOptionsPanel
     Private ReadOnly groups As New Dictionary(Of ComponentCategory, ListViewGroup)
     Private removeSet As New HashSet(Of String)(StringComparer.OrdinalIgnoreCase)
     Private updating As Boolean
+    ' False until the ListView has its native handle: WinForms raises ItemChecked for every checked item while the
+    ' handle is created (first time the tab is shown). Those events must not change the selection.
+    Private ready As Boolean
 
     Private Const PresetCustomIndex As Integer = 3
 
@@ -52,6 +55,7 @@ Public Class PackageOptionsPanel
         AddHandler Me.Resize, AddressOf OnPanelResize
         AddHandler list.SizeChanged, AddressOf OnPanelResize
         AddHandler list.ItemChecked, AddressOf OnItemChecked
+        AddHandler list.HandleCreated, AddressOf OnListHandleCreated
         AddHandler list.SelectedIndexChanged, AddressOf OnSelectionChanged
         AddHandler cmbPreset.SelectedIndexChanged, AddressOf OnPresetChanged
         ShowHint()
@@ -280,8 +284,20 @@ Public Class PackageOptionsPanel
 
     ' ------------------------------------------------------------------ events
 
+    Private Sub OnListHandleCreated(sender As Object, e As EventArgs)
+        ready = False
+        ' finish after the native item creation (and its check events) is over
+        list.BeginInvoke(New MethodInvoker(AddressOf FinishInit))
+    End Sub
+
+    Private Sub FinishInit()
+        ready = True
+        RefreshList()
+        OnPanelResize(Nothing, EventArgs.Empty)
+    End Sub
+
     Private Sub OnItemChecked(sender As Object, e As ItemCheckedEventArgs)
-        If updating Then Return
+        If updating OrElse Not ready Then Return
 
         Dim key As String = CStr(e.Item.Tag)
         Dim wantRemove As Boolean = Not e.Item.Checked

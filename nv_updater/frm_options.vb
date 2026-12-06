@@ -67,10 +67,23 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
             notebook = IsLaptop()
         Catch
         End Try
-        pkgOptions = New PackageOptionsPanel(notebook)
-        pkgOptions.Dock = DockStyle.Fill
-        MetroPanelCategory5.Controls.Add(pkgOptions)
-        pkgOptions.LoadFrom(Settings.Config.update)
+        Try
+            pkgOptions = New PackageOptionsPanel(notebook)
+            pkgOptions.Dock = DockStyle.Fill
+            MetroPanelCategory5.Controls.Add(pkgOptions)
+            pkgOptions.LoadFrom(Settings.Config.update)
+        Catch ex As Exception
+            'show the reason on the page instead of a broken page; the saved package settings stay untouched
+            LogHelper.ErrorLog("Package options page could not be created: " & ex.ToString() & vbCrLf & LogHelper.SystemInfo())
+            pkgOptions = Nothing
+            MetroPanelCategory5.Controls.Clear()
+            Dim errorLabel As New Label()
+            errorLabel.Dock = DockStyle.Fill
+            errorLabel.ForeColor = Color.Firebrick
+            errorLabel.Padding = New Padding(12)
+            errorLabel.Text = "The package options page could not be loaded: " & ex.Message & vbCrLf & vbCrLf & "Details: " & LogHelper.ErrorLogPath()
+            MetroPanelCategory5.Controls.Add(errorLabel)
+        End Try
 
         'set cb to settings 
         cb_autorun.Checked = autorun
@@ -203,7 +216,7 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         Settings.Config.update.studio = (cob_driverType.SelectedIndex = 1)
 
         'package options (components removed from the installer)
-        pkgOptions.SaveTo(Settings.Config.update)
+        If pkgOptions IsNot Nothing Then pkgOptions.SaveTo(Settings.Config.update)
 
         'timer checkbox handling
         If cob_intervall.Text = "1 hour" Then

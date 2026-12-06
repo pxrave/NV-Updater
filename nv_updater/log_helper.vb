@@ -46,6 +46,20 @@ Module LogHelper
         Return True
     End Function
 
+    ' Full path of today's error log (shown in error messages so it is easy to find).
+    Public Function ErrorLogPath() As String
+        Return Path.Combine(logFolder, $"{Application.ProductName}log_error{Now:ddMMyyyy}.log")
+    End Function
+
+    ' One line with the versions that matter when something goes wrong.
+    Public Function SystemInfo() As String
+        Try
+            Return $"NV Updater {Application.ProductVersion} | {System.Runtime.InteropServices.RuntimeInformation.OSDescription} | {System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription}"
+        Catch
+            Return "NV Updater (system info not available)"
+        End Try
+    End Function
+
     Public Function ErrorLog(entry As String) As Boolean
         ' Set log file name
         Dim logFile = Path.Combine(logFolder, $"{Application.ProductName}log_error{Now:ddMMyyyy}.log")

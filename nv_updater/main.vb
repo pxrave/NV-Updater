@@ -15,8 +15,10 @@ Module main
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException)
             AddHandler Application.ThreadException,
                 Sub(sender As Object, e As System.Threading.ThreadExceptionEventArgs)
-                    LogHelper.ErrorLog("Unhandled error: " & e.Exception.Message & vbCrLf & e.Exception.StackTrace)
-                    MessageBox.Show("An unexpected error occurred and was saved to the error log:" & vbCrLf & e.Exception.Message, "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    'ToString() contains the type, message, stack trace and all inner exceptions
+                    LogHelper.ErrorLog("Unhandled error: " & e.Exception.ToString() & vbCrLf & LogHelper.SystemInfo())
+                    MessageBox.Show("An unexpected error occurred. Details were saved to:" & vbCrLf & LogHelper.ErrorLogPath() & vbCrLf & vbCrLf &
+                                    e.Exception.GetType().Name & ": " & e.Exception.Message, "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 End Sub
 
             Try
@@ -26,7 +28,7 @@ Module main
                 LogHelper.ErrorLog("Startup: " & ex.Message)
                 MessageBox.Show(ex.Message & vbCrLf & vbCrLf & "NV Updater will now exit.", "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Information)
             Catch ex As Exception
-                LogHelper.ErrorLog("Startup error: " & ex.Message & vbCrLf & ex.StackTrace)
+                LogHelper.ErrorLog("Startup error: " & ex.ToString() & vbCrLf & LogHelper.SystemInfo())
                 MessageBox.Show("NV Updater could not start:" & vbCrLf & ex.Message, "NV-Updater", MessageBoxButtons.OK, MessageBoxIcon.Error)
             End Try
             mut.ReleaseMutex()
