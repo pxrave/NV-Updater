@@ -35,7 +35,6 @@ Module nvidia_helper
     ' ending the whole app.
     Public Function GetOnlineDriver() As ArrayList
         Dim channel As DriverChannel = Settings.CurrentChannel()
-        Dim dch As Boolean = CBool(Settings.Config.update.dchdriver)
 
         ResolveProductIds()
 
@@ -44,7 +43,7 @@ Module nvidia_helper
         Dim attempts As New System.Text.StringBuilder()
 
         For Each osId As String In DriverService.OsIdCandidates(osBuild, Environment.Is64BitOperatingSystem)
-            For Each url As String In DriverService.BuildLookupUrls(nvPSID, nvPFID, osId, channel, dch)
+            For Each url As String In DriverService.BuildLookupUrls(nvPSID, nvPFID, osId, channel)
                 Log("Driver lookup (" & channel.ToString() & "): " & url)
 
                 Dim json As String

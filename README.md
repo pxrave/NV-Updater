@@ -22,6 +22,9 @@ NV Updater is a free tool designed to simplify the process of updating Nvidia Ge
   needs the DCH box to be unticked (that combination sent an invalid request to NVIDIA and ended the app). If NVIDIA returns
   no Studio driver, you get a notification - a Game Ready driver is never offered as a replacement.
 * **New driver lookup:** uses NVIDIA's JSON driver service instead of scraping two web pages (less breakage, fewer requests).
+* **Studio or Game Ready via a dropdown;** the old DCH switch is gone (current drivers are DCH only).
+* **New "Package Options" page:** every removable installer component with description, dependencies, presets and
+  automatic dependency handling. See [docs/SETUP-PAKETOPTIONEN.md](docs/SETUP-PAKETOPTIONEN.md) (German).
 * **No more hard exits:** errors are shown as notifications and written to the error log, the tray app keeps running.
 * **More accurate graphics card detection** (e.g. `RTX 4070` is no longer matched to `RTX 4070 Ti SUPER`) and numeric
   driver version comparison.

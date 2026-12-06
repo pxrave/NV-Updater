@@ -31,6 +31,7 @@ Public Class Settings
         Public Property HDAudio As Boolean
         Public Property PhysX As Boolean
         Public Property rgbfix As Boolean
+        ' not used anymore (current drivers are always DCH); kept so older config files still load
         Public Property dchdriver As Boolean
         Public Property GFExperience As Boolean
         Public Property clean As Boolean
@@ -51,6 +52,9 @@ Public Class Settings
         Public Property FrameViewSDK As Boolean
         Public Property NVModuleTracker As Boolean
         Public Property NVPCF As Boolean
+        Public Property NvApp As Boolean
+        Public Property NvAppMessageBus As Boolean
+        Public Property NvDLISR As Boolean
     End Class
 
     Public Property application As ApplicationSettings
@@ -109,7 +113,7 @@ Public Class Settings
         System.IO.File.WriteAllText(AppConfigJson, json)
     End Sub
 
-    ' The driver channel the user follows. Studio is independent of the DCH switch.
+    ' The driver channel the user follows (Game Ready or Studio).
     Public Shared Function CurrentChannel() As DriverChannel
         If Config IsNot Nothing AndAlso Config.update IsNot Nothing AndAlso Config.update.studio Then
             Return DriverChannel.Studio

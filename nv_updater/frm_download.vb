@@ -19,8 +19,6 @@ Public Class frm_download
     'install options
     Dim silent As Boolean = Settings.Config.update.silent
     Dim clean As Boolean = Settings.Config.update.clean
-    Dim dch As Boolean = Settings.Config.update.dchdriver
-    Dim telemetry As Boolean = Settings.Config.update.telemetry
     Dim rgbfix As Boolean = Settings.Config.update.rgbfix
     Dim rgbtoggle As String = Settings.Config.update.rgbtoggle
     Dim HotfixCheck As Boolean = Settings.Config.update.hotfix
@@ -28,31 +26,8 @@ Public Class frm_download
     Dim runAppPath As String = Settings.Config.application.runPath
     Dim runAppOptions As String = Settings.Config.application.runOptions
 
-    Dim ShieldWirelessController As Boolean = Settings.Config.update.ShieldWirelessController
-    Dim DisplayOptimus As Boolean = Settings.Config.update.DisplayOptimus
-    Dim ShadowPlay As Boolean = Settings.Config.update.ShadowPlay
-    Dim NvContainer As Boolean = Settings.Config.update.NvContainer
-    Dim NvvHCI As Boolean = Settings.Config.update.NvvHCI
-    Dim PhysX As Boolean = Settings.Config.update.PhysX
-    Dim GFExperience As Boolean = Settings.Config.update.GFExperience
 
-    Dim NvCamera As Boolean = Settings.Config.update.NvCamera
-    Dim HDAudio As Boolean = Settings.Config.update.HDAudio
-    Dim PPC As Boolean = Settings.Config.update.PPC
-    Dim DisplayNView As Boolean = Settings.Config.update.DisplayNView
-    Dim DisplayUpdate As Boolean = Settings.Config.update.DisplayUpdate
-    Dim MSVCRT As Boolean = Settings.Config.update.MSVCRT
-    Dim NGXCore As Boolean = Settings.Config.update.NGXCore
-    Dim nodejs As Boolean = Settings.Config.update.nodejs
-    Dim NvAbHub As Boolean = Settings.Config.update.NvAbHub
-    Dim NvBackend As Boolean = Settings.Config.update.NvBackend
-    Dim NvVAD As Boolean = Settings.Config.update.NvVAD
-    Dim NVWMI As Boolean = Settings.Config.update.NVWMI
-    Dim UpdateCore As Boolean = Settings.Config.update.UpdateCore
 
-    Dim FrameViewSDK As Boolean = Settings.Config.update.FrameViewSDK
-    Dim NVModuleTracker As Boolean = Settings.Config.update.NVModuleTracker
-    Dim NVPCF As Boolean = Settings.Config.update.NVPCF
 
     'set downloadfolder and filename
     Dim dFolder As String = GetFolderPath(SpecialFolder.ApplicationData) + "\" + Application.ProductName.ToString + "\Download\"
@@ -82,16 +57,12 @@ Public Class frm_download
         Me.Location = New Point(SystemInformation.WorkingArea.Right - Me.Width, SystemInformation.WorkingArea.Bottom - Me.Height)
 
         'downloadhandling
-        If dch = True And String.IsNullOrEmpty(HotfixUrl) Then
-            'url = Replace(OnlineInfo(3), "-whql.exe", "-dch-whql.exe")
+        If String.IsNullOrEmpty(HotfixUrl) Then
+            'normal driver (always a DCH package): the link comes from the online check
             dFilename = url.Substring(url.LastIndexOf("/") + 1)
             savePath = dFolder + dFilename
-            log("DCH Driver Mode activated")
-        ElseIf dch = True And Not String.IsNullOrEmpty(HotfixUrl) Then
-            url = HotfixUrl
-            dFilename = url.Substring(HotfixUrl.LastIndexOf("/") + 1)
-            savePath = dFolder + dFilename
-        ElseIf Not String.IsNullOrEmpty(HotfixUrl) Then
+        Else
+            'hotfix driver
             url = HotfixUrl
             dFilename = url.Substring(HotfixUrl.LastIndexOf("/") + 1)
             savePath = dFolder + dFilename
@@ -442,105 +413,11 @@ Public Class frm_download
     End Sub
 
     Private Sub packageDelete()
-
-        'delete optional driver packages
-        If GFExperience = True Then
-            DeleteDirectory("GFExperience")
-            DeleteDirectory("GFExperience.NvStreamSrv")
-        End If
-
-        If telemetry = True Then
-            DeleteDirectory("NvTelemetry")
-        End If
-
-        If ShieldWirelessController = True Then
-            DeleteDirectory("ShieldWirelessController")
-        End If
-
-        If DisplayOptimus = True Then
-            DeleteDirectory("Display.Optimus")
-        End If
-
-        If ShadowPlay = True Then
-            DeleteDirectory("ShadowPlay")
-        End If
-
-        If NvContainer = True Then
-            DeleteDirectory("NvContainer")
-        End If
-
-        If NvvHCI = True Then
-            DeleteDirectory("NvvHCI")
-        End If
-
-        If PhysX = True Then
-            DeleteDirectory("PhysX")
-        End If
-
-        If NvCamera = True Then
-            DeleteDirectory("NvCamera")
-        End If
-
-        If HDAudio = True Then
-            DeleteDirectory("HDAudio")
-        End If
-
-        If PPC = True Then
-            DeleteDirectory("PPC")
-        End If
-
-        If DisplayNView = True Then
-            DeleteDirectory("Display.NView")
-        End If
-
-        If DisplayUpdate = True Then
-            DeleteDirectory("Display.Update")
-        End If
-
-        If MSVCRT = True Then
-            DeleteDirectory("MSVCRT")
-        End If
-
-        If NGXCore = True Then
-            DeleteDirectory("NGXCore")
-        End If
-
-        If nodejs = True Then
-            DeleteDirectory("nodejs")
-        End If
-
-        If NvAbHub = True Then
-            DeleteDirectory("NvAbHub")
-        End If
-
-        If NvBackend = True Then
-            DeleteDirectory("NvBackend")
-        End If
-
-        If NvVAD = True Then
-            DeleteDirectory("NvVAD")
-        End If
-
-        If NVWMI = True Then
-            DeleteDirectory("NVWMI")
-        End If
-
-        If UpdateCore = True Then
-            DeleteDirectory("Update.Core")
-        End If
-
-        If FrameViewSDK = True Then
-            DeleteDirectory("FrameViewSDK")
-        End If
-
-        If NVModuleTracker = True Then
-            DeleteDirectory("NvModuleTracker")
-        End If
-
-        If NVPCF = True Then
-            DeleteDirectory("NVPCF")
-        End If
-
+        'delete the installer folders of every component the user removed on the "Package Options" page
+        'the list of components, their folders and their dependencies lives in ComponentCatalog
+        For Each folder As String In PackageSettings.FoldersToRemove(Settings.Config.update)
+            DeleteDirectory(folder)
+        Next
     End Sub
 
     Private Sub frm_download_close(sender As Object, e As FormClosedEventArgs) Handles MyBase.FormClosed
@@ -617,7 +494,7 @@ Public Class frm_download
             log($"Manipulating Installer: Delete {Folder}")
             Result = True
         Else
-            log($"Manipulating Installer: Warning! Directory {Folder} does not exist, maybe you use the DCH/Studio package or your driver version does not contain this component")
+            log($"Manipulating Installer: Warning! Directory {Folder} does not exist, your driver version does not contain this component")
             Result = False
         End If
         Return Result

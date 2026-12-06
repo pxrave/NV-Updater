@@ -22,14 +22,14 @@ Module Program
 
     Function Main() As Integer
         ' ---- URL building: the original crash scenario (Studio without DCH) ----
-        Dim u1 As String = DriverService.BuildLookupUrl("131", "1011", "135", DriverChannel.Studio, False)
-        Check("Studio forces dch=1", u1.Contains("&dch=1") AndAlso u1.Contains("&upCRD=1"))
-        Dim u2 As String = DriverService.BuildLookupUrl("131", "1011", "57", DriverChannel.GameReady, True)
+        Dim u1 As String = DriverService.BuildLookupUrl("131", "1011", "135", DriverChannel.Studio)
+        Check("DCH is always on (dch=1)", u1.Contains("&dch=1") AndAlso u1.Contains("&upCRD=1"))
+        Dim u2 As String = DriverService.BuildLookupUrl("131", "1011", "57", DriverChannel.GameReady)
         Check("GameReady uses upCRD=0", u2.Contains("&upCRD=0") AndAlso u2.Contains("&dch=1"))
         Check("no dtcid=18 anymore", Not u1.Contains("dtcid"))
 
         ' ---- query variants (Studio lookup falls back to NVIDIA's own parameter set) ----
-        Dim variants As List(Of String) = DriverService.BuildLookupUrls("127", "1015", "135", DriverChannel.Studio, True)
+        Dim variants As List(Of String) = DriverService.BuildLookupUrls("127", "1015", "135", DriverChannel.Studio)
         Check("two query variants", variants.Count = 2)
         Check("variant 2 matches NVIDIA's page parameters", variants(1).Contains("&isWHQL=0&beta=null&dltype=-1&dch=1&upCRD=1&qnf=0&ctk=null"))
         Check("variant 1 asks for 10 results", variants(0).Contains("numberOfResults=10"))
@@ -95,6 +95,7 @@ Module Program
         Check("Win10 -> 57", String.Join(",", DriverService.OsIdCandidates(19045, True)) = "57")
 
         SettingsTests.Run()
+        CatalogTests.Run()
 
         Console.WriteLine()
         Console.WriteLine(If(failed = 0, "ALL TESTS PASSED", failed & " TEST(S) FAILED"))

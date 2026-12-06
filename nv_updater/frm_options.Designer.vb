@@ -31,41 +31,17 @@ Partial Class frm_options
         Me.cb_autoupdate = New System.Windows.Forms.CheckBox()
         Me.cob_driverType = New MetroSuite.MetroComboBox()
         Me.lbl_driverType = New System.Windows.Forms.Label()
+        Me.lbl_packageHint = New System.Windows.Forms.Label()
         Me.cb_hotfix = New System.Windows.Forms.CheckBox()
-        Me.cb_dch = New System.Windows.Forms.CheckBox()
         Me.cb_ignore = New System.Windows.Forms.CheckBox()
         Me.tb_version = New System.Windows.Forms.TextBox()
         Me.lbl_checkDriverTimer = New System.Windows.Forms.Label()
         Me.btn_ok = New System.Windows.Forms.Button()
-        Me.cb_NVModuleTracker = New System.Windows.Forms.CheckBox()
-        Me.cb_FrameViewSDK = New System.Windows.Forms.CheckBox()
-        Me.cb_NVWMI = New System.Windows.Forms.CheckBox()
-        Me.cb_UpdateCore = New System.Windows.Forms.CheckBox()
-        Me.cb_NvVAD = New System.Windows.Forms.CheckBox()
-        Me.cb_NvBackend = New System.Windows.Forms.CheckBox()
-        Me.cb_NvAbHub = New System.Windows.Forms.CheckBox()
-        Me.cb_nodejs = New System.Windows.Forms.CheckBox()
-        Me.cb_MSVCRT = New System.Windows.Forms.CheckBox()
-        Me.cb_NGXCore = New System.Windows.Forms.CheckBox()
-        Me.cb_DisplayUpdate = New System.Windows.Forms.CheckBox()
-        Me.cb_DisplayNView = New System.Windows.Forms.CheckBox()
-        Me.cb_PPC = New System.Windows.Forms.CheckBox()
-        Me.cb_HDAudio = New System.Windows.Forms.CheckBox()
-        Me.cb_NvCamera = New System.Windows.Forms.CheckBox()
-        Me.cb_GFExperience = New System.Windows.Forms.CheckBox()
-        Me.cb_ShadowPlay = New System.Windows.Forms.CheckBox()
-        Me.cb_NvvHCI = New System.Windows.Forms.CheckBox()
-        Me.cb_DisplayOptimus = New System.Windows.Forms.CheckBox()
-        Me.cb_ShieldWirelessController = New System.Windows.Forms.CheckBox()
-        Me.cb_PhysX = New System.Windows.Forms.CheckBox()
-        Me.cb_NvContainer = New System.Windows.Forms.CheckBox()
-        Me.cb_telemetry = New System.Windows.Forms.CheckBox()
         Me.cb_clean = New System.Windows.Forms.CheckBox()
         Me.cb_silent = New System.Windows.Forms.CheckBox()
         Me.lbl_admin = New System.Windows.Forms.Label()
         Me.cb_rgb = New System.Windows.Forms.CheckBox()
         Me.ToolTipHelp = New System.Windows.Forms.ToolTip(Me.components)
-        Me.cb_NVPCF = New System.Windows.Forms.CheckBox()
         Me.cb_run = New System.Windows.Forms.CheckBox()
         Me.MetroTabControl1 = New MetroSuite.MetroTabControl()
         Me.TabPage1 = New System.Windows.Forms.TabPage()
@@ -77,16 +53,16 @@ Partial Class frm_options
         Me.hea_Settings = New MetroSuite.MetroLabel()
         Me.TabPage2 = New System.Windows.Forms.TabPage()
         Me.MetroPanelCategory1 = New MetroSuite.MetroPanelCategory()
-        Me.MetroTrackbar2 = New MetroSuite.MetroTrackbar()
         Me.MetroTrackbar1 = New MetroSuite.MetroTrackbar()
         Me.hea_DriverOptions = New MetroSuite.MetroLabel()
-        Me.hea_Setup = New MetroSuite.MetroLabel()
         Me.TabPage3 = New System.Windows.Forms.TabPage()
         Me.MetroPanelCategory3 = New MetroSuite.MetroPanelCategory()
         Me.cob_intervall = New MetroSuite.MetroComboBox()
         Me.MetroTrackbar3 = New MetroSuite.MetroTrackbar()
         Me.hea_Schedule = New MetroSuite.MetroLabel()
         Me.TabPage4 = New System.Windows.Forms.TabPage()
+        Me.TabPage5 = New System.Windows.Forms.TabPage()
+        Me.MetroPanelCategory5 = New MetroSuite.MetroPanelCategory()
         Me.MetroPanelCategory4 = New MetroSuite.MetroPanelCategory()
         Me.cob_rgb = New MetroSuite.MetroComboBox()
         Me.MetroTrackbar5 = New MetroSuite.MetroTrackbar()
@@ -102,6 +78,8 @@ Partial Class frm_options
         Me.TabPage3.SuspendLayout()
         Me.MetroPanelCategory3.SuspendLayout()
         Me.TabPage4.SuspendLayout()
+        Me.TabPage5.SuspendLayout()
+        Me.MetroPanelCategory5.SuspendLayout()
         Me.MetroPanelCategory4.SuspendLayout()
         Me.SuspendLayout()
         '
@@ -138,10 +116,20 @@ Partial Class frm_options
         Me.ToolTipHelp.SetToolTip(Me.cb_autoupdate, "NV Updater checks for own program updates at startup.")
         Me.cb_autoupdate.UseVisualStyleBackColor = True
         '
+        'lbl_packageHint
+        '
+        Me.lbl_packageHint.BackColor = System.Drawing.Color.Transparent
+        Me.lbl_packageHint.ForeColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
+        Me.lbl_packageHint.Location = New System.Drawing.Point(15, 165)
+        Me.lbl_packageHint.Name = "lbl_packageHint"
+        Me.lbl_packageHint.Size = New System.Drawing.Size(700, 40)
+        Me.lbl_packageHint.TabIndex = 11
+        Me.lbl_packageHint.Text = "Which parts of the NVIDIA installer package are installed (HD audio, PhysX, NVIDIA app, telemetry, ...) is set on the ""Package Options"" tab."
+        '
         'lbl_driverType
         '
         Me.lbl_driverType.AutoSize = True
-        Me.lbl_driverType.Location = New System.Drawing.Point(15, 90)
+        Me.lbl_driverType.Location = New System.Drawing.Point(15, 65)
         Me.lbl_driverType.Name = "lbl_driverType"
         Me.lbl_driverType.Size = New System.Drawing.Size(72, 15)
         Me.lbl_driverType.TabIndex = 10
@@ -161,7 +149,7 @@ Partial Class frm_options
         Me.cob_driverType.ForeColor = System.Drawing.Color.Black
         Me.cob_driverType.FormattingEnabled = True
         Me.cob_driverType.Items.AddRange(New Object() {"Game Ready Driver", "Studio Driver"})
-        Me.cob_driverType.Location = New System.Drawing.Point(110, 85)
+        Me.cob_driverType.Location = New System.Drawing.Point(110, 60)
         Me.cob_driverType.Name = "cob_driverType"
         Me.cob_driverType.SelectionColor = System.Drawing.Color.FromArgb(CType(CType(30, Byte), Integer), CType(CType(0, Byte), Integer), CType(CType(122, Byte), Integer), CType(CType(204, Byte), Integer))
         Me.cob_driverType.Size = New System.Drawing.Size(200, 24)
@@ -171,26 +159,13 @@ Partial Class frm_options
         'cb_hotfix
         '
         Me.cb_hotfix.AutoSize = True
-        Me.cb_hotfix.Location = New System.Drawing.Point(15, 112)
+        Me.cb_hotfix.Location = New System.Drawing.Point(15, 92)
         Me.cb_hotfix.Name = "cb_hotfix"
         Me.cb_hotfix.Size = New System.Drawing.Size(237, 19)
         Me.cb_hotfix.TabIndex = 8
         Me.cb_hotfix.Text = "Check for Hotfix releases (experimental)"
         Me.ToolTipHelp.SetToolTip(Me.cb_hotfix, "Check for hotfix GameReady drivers, this can't be used with studio drivers")
         Me.cb_hotfix.UseVisualStyleBackColor = True
-        '
-        'cb_dch
-        '
-        Me.cb_dch.AutoSize = True
-        Me.cb_dch.Location = New System.Drawing.Point(15, 62)
-        Me.cb_dch.Name = "cb_dch"
-        Me.cb_dch.Size = New System.Drawing.Size(542, 19)
-        Me.cb_dch.TabIndex = 7
-        Me.cb_dch.Text = "Use DCH Driver (Recommended from version 496.13 there is no standard driver packa" &
-    "ge anymore)"
-        Me.ToolTipHelp.SetToolTip(Me.cb_dch, "Installs the DCH drivers instead of the normal NVIDIA drivers, these are pre-inst" &
-        "alled by some manufacturers.")
-        Me.cb_dch.UseVisualStyleBackColor = True
         '
         'cb_ignore
         '
@@ -234,280 +209,10 @@ Partial Class frm_options
         Me.btn_ok.Text = "OK"
         Me.btn_ok.UseVisualStyleBackColor = False
         '
-        'cb_NVModuleTracker
-        '
-        Me.cb_NVModuleTracker.AutoSize = True
-        Me.cb_NVModuleTracker.Location = New System.Drawing.Point(15, 349)
-        Me.cb_NVModuleTracker.Name = "cb_NVModuleTracker"
-        Me.cb_NVModuleTracker.Size = New System.Drawing.Size(242, 19)
-        Me.cb_NVModuleTracker.TabIndex = 31
-        Me.cb_NVModuleTracker.Text = "Remove Process and module monitoring"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NVModuleTracker, "NvModuleTracker is a service that monitors components of the driver (further info" &
-        "rmation is not known)")
-        Me.cb_NVModuleTracker.UseVisualStyleBackColor = True
-        '
-        'cb_FrameViewSDK
-        '
-        Me.cb_FrameViewSDK.AutoSize = True
-        Me.cb_FrameViewSDK.Location = New System.Drawing.Point(538, 322)
-        Me.cb_FrameViewSDK.Name = "cb_FrameViewSDK"
-        Me.cb_FrameViewSDK.Size = New System.Drawing.Size(154, 19)
-        Me.cb_FrameViewSDK.TabIndex = 30
-        Me.cb_FrameViewSDK.Text = "Remove FrameView SDK"
-        Me.ToolTipHelp.SetToolTip(Me.cb_FrameViewSDK, resources.GetString("cb_FrameViewSDK.ToolTip"))
-        Me.cb_FrameViewSDK.UseVisualStyleBackColor = True
-        '
-        'cb_NVWMI
-        '
-        Me.cb_NVWMI.AutoSize = True
-        Me.cb_NVWMI.Location = New System.Drawing.Point(302, -63)
-        Me.cb_NVWMI.Name = "cb_NVWMI"
-        Me.cb_NVWMI.Size = New System.Drawing.Size(113, 19)
-        Me.cb_NVWMI.TabIndex = 29
-        Me.cb_NVWMI.Text = "Remove NVWMI"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NVWMI, resources.GetString("cb_NVWMI.ToolTip"))
-        Me.cb_NVWMI.UseVisualStyleBackColor = True
-        '
-        'cb_UpdateCore
-        '
-        Me.cb_UpdateCore.AutoSize = True
-        Me.cb_UpdateCore.Location = New System.Drawing.Point(325, 323)
-        Me.cb_UpdateCore.Name = "cb_UpdateCore"
-        Me.cb_UpdateCore.Size = New System.Drawing.Size(138, 19)
-        Me.cb_UpdateCore.TabIndex = 28
-        Me.cb_UpdateCore.Text = "Remove Update.Core"
-        Me.ToolTipHelp.SetToolTip(Me.cb_UpdateCore, "Removes the NVIDIA Update.Core component from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "This is a up" &
-        "dater component which tries do display a notification" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "when a new driver is avai" &
-        "lable (similar to GF Experience)")
-        Me.cb_UpdateCore.UseVisualStyleBackColor = True
-        '
-        'cb_NvVAD
-        '
-        Me.cb_NvVAD.AutoSize = True
-        Me.cb_NvVAD.Location = New System.Drawing.Point(538, 295)
-        Me.cb_NvVAD.Name = "cb_NvVAD"
-        Me.cb_NvVAD.Size = New System.Drawing.Size(109, 19)
-        Me.cb_NvVAD.TabIndex = 26
-        Me.cb_NvVAD.Text = "Remove NvVAD"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvVAD, "Removes the NVIDIA Virtual Audio Driver from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "NVIDIA Virtua" &
-        "l Audio Driver is used to push audio to NVIDIA Shield products")
-        Me.cb_NvVAD.UseVisualStyleBackColor = True
-        '
-        'cb_NvBackend
-        '
-        Me.cb_NvBackend.AutoSize = True
-        Me.cb_NvBackend.Location = New System.Drawing.Point(538, 268)
-        Me.cb_NvBackend.Name = "cb_NvBackend"
-        Me.cb_NvBackend.Size = New System.Drawing.Size(132, 19)
-        Me.cb_NvBackend.TabIndex = 25
-        Me.cb_NvBackend.Text = "Remove NvBackend"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvBackend, "Removes the NVIDIA GeForce Experience Backend from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "NVIDIA " &
-        "GeForce Experience Backend is a part of the GeForce Experience Software")
-        Me.cb_NvBackend.UseVisualStyleBackColor = True
-        '
-        'cb_NvAbHub
-        '
-        Me.cb_NvAbHub.AutoSize = True
-        Me.cb_NvAbHub.Location = New System.Drawing.Point(538, 243)
-        Me.cb_NvAbHub.Name = "cb_NvAbHub"
-        Me.cb_NvAbHub.Size = New System.Drawing.Size(125, 19)
-        Me.cb_NvAbHub.TabIndex = 24
-        Me.cb_NvAbHub.Text = "Remove NvAbHub"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvAbHub, "Removes the NVIDIA NvAbHub from the driver package.")
-        Me.cb_NvAbHub.UseVisualStyleBackColor = True
-        '
-        'cb_nodejs
-        '
-        Me.cb_nodejs.AutoSize = True
-        Me.cb_nodejs.Location = New System.Drawing.Point(538, 215)
-        Me.cb_nodejs.Name = "cb_nodejs"
-        Me.cb_nodejs.Size = New System.Drawing.Size(107, 19)
-        Me.cb_nodejs.TabIndex = 23
-        Me.cb_nodejs.Text = "Remove nodejs"
-        Me.ToolTipHelp.SetToolTip(Me.cb_nodejs, "Removes the Node.js component from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Node.js is a JavaScript" &
-        " runtime built on Chrome's V8 JavaScript engine")
-        Me.cb_nodejs.UseVisualStyleBackColor = True
-        '
-        'cb_MSVCRT
-        '
-        Me.cb_MSVCRT.AutoSize = True
-        Me.cb_MSVCRT.Location = New System.Drawing.Point(325, 348)
-        Me.cb_MSVCRT.Name = "cb_MSVCRT"
-        Me.cb_MSVCRT.Size = New System.Drawing.Size(140, 19)
-        Me.cb_MSVCRT.TabIndex = 22
-        Me.cb_MSVCRT.Text = "Remove MSVCRT Libs"
-        Me.ToolTipHelp.SetToolTip(Me.cb_MSVCRT, "Removes the Microsoft Visual C++ Runtime from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10))
-        Me.cb_MSVCRT.UseVisualStyleBackColor = True
-        '
-        'cb_NGXCore
-        '
-        Me.cb_NGXCore.AutoSize = True
-        Me.cb_NGXCore.Location = New System.Drawing.Point(538, 190)
-        Me.cb_NGXCore.Name = "cb_NGXCore"
-        Me.cb_NGXCore.Size = New System.Drawing.Size(121, 19)
-        Me.cb_NGXCore.TabIndex = 21
-        Me.cb_NGXCore.Text = "Remove NGXCore"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NGXCore, resources.GetString("cb_NGXCore.ToolTip"))
-        Me.cb_NGXCore.UseVisualStyleBackColor = True
-        '
-        'cb_DisplayUpdate
-        '
-        Me.cb_DisplayUpdate.AutoSize = True
-        Me.cb_DisplayUpdate.Location = New System.Drawing.Point(515, -63)
-        Me.cb_DisplayUpdate.Name = "cb_DisplayUpdate"
-        Me.cb_DisplayUpdate.Size = New System.Drawing.Size(151, 19)
-        Me.cb_DisplayUpdate.TabIndex = 20
-        Me.cb_DisplayUpdate.Text = "Remove Display.Update"
-        Me.ToolTipHelp.SetToolTip(Me.cb_DisplayUpdate, "Removes the NVIDIA Display.Update component from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "This is a" &
-        " updater component which tries do display a notification" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "when a new driver is a" &
-        "vailable (similar to GF Experience)")
-        Me.cb_DisplayUpdate.UseVisualStyleBackColor = True
-        '
-        'cb_DisplayNView
-        '
-        Me.cb_DisplayNView.AutoSize = True
-        Me.cb_DisplayNView.Location = New System.Drawing.Point(325, 296)
-        Me.cb_DisplayNView.Name = "cb_DisplayNView"
-        Me.cb_DisplayNView.Size = New System.Drawing.Size(147, 19)
-        Me.cb_DisplayNView.TabIndex = 19
-        Me.cb_DisplayNView.Text = "Remove Display.NView"
-        Me.ToolTipHelp.SetToolTip(Me.cb_DisplayNView, "Removes the NVIDIA NView from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "NView is a virtual desktop m" &
-        "anager tool")
-        Me.cb_DisplayNView.UseVisualStyleBackColor = True
-        '
-        'cb_PPC
-        '
-        Me.cb_PPC.AutoSize = True
-        Me.cb_PPC.Location = New System.Drawing.Point(325, 270)
-        Me.cb_PPC.Name = "cb_PPC"
-        Me.cb_PPC.Size = New System.Drawing.Size(166, 19)
-        Me.cb_PPC.TabIndex = 18
-        Me.cb_PPC.Text = "Remove USB Type-C driver"
-        Me.ToolTipHelp.SetToolTip(Me.cb_PPC, "Removes the NVIDIA USB Type-C driver from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "The NVIDIA USB T" &
-        "ype-C Port Policy Controller Driver is used for display " & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "the picture via USB-C " &
-        "port")
-        Me.cb_PPC.UseVisualStyleBackColor = True
-        '
-        'cb_HDAudio
-        '
-        Me.cb_HDAudio.AutoSize = True
-        Me.cb_HDAudio.Location = New System.Drawing.Point(325, 243)
-        Me.cb_HDAudio.Name = "cb_HDAudio"
-        Me.cb_HDAudio.Size = New System.Drawing.Size(121, 19)
-        Me.cb_HDAudio.TabIndex = 17
-        Me.cb_HDAudio.Text = "Remove HDAudio"
-        Me.ToolTipHelp.SetToolTip(Me.cb_HDAudio, "Removes the NVIDIA HDAudio from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "HD Audio driver allows vid" &
-        "eo card to pass sound through HDMI cable")
-        Me.cb_HDAudio.UseVisualStyleBackColor = True
-        '
-        'cb_NvCamera
-        '
-        Me.cb_NvCamera.AutoSize = True
-        Me.cb_NvCamera.Location = New System.Drawing.Point(325, 217)
-        Me.cb_NvCamera.Name = "cb_NvCamera"
-        Me.cb_NvCamera.Size = New System.Drawing.Size(101, 19)
-        Me.cb_NvCamera.TabIndex = 16
-        Me.cb_NvCamera.Text = "Remove Ansel"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvCamera, resources.GetString("cb_NvCamera.ToolTip"))
-        Me.cb_NvCamera.UseVisualStyleBackColor = True
-        '
-        'cb_GFExperience
-        '
-        Me.cb_GFExperience.AutoSize = True
-        Me.cb_GFExperience.Location = New System.Drawing.Point(15, 190)
-        Me.cb_GFExperience.Name = "cb_GFExperience"
-        Me.cb_GFExperience.Size = New System.Drawing.Size(252, 19)
-        Me.cb_GFExperience.TabIndex = 15
-        Me.cb_GFExperience.Text = "Remove Geforce Experience (Recommend)"
-        Me.ToolTipHelp.SetToolTip(Me.cb_GFExperience, resources.GetString("cb_GFExperience.ToolTip"))
-        Me.cb_GFExperience.UseVisualStyleBackColor = True
-        '
-        'cb_ShadowPlay
-        '
-        Me.cb_ShadowPlay.AutoSize = True
-        Me.cb_ShadowPlay.Location = New System.Drawing.Point(15, 270)
-        Me.cb_ShadowPlay.Name = "cb_ShadowPlay"
-        Me.cb_ShadowPlay.Size = New System.Drawing.Size(136, 19)
-        Me.cb_ShadowPlay.TabIndex = 14
-        Me.cb_ShadowPlay.Text = "Remove ShadowPlay"
-        Me.ToolTipHelp.SetToolTip(Me.cb_ShadowPlay, resources.GetString("cb_ShadowPlay.ToolTip"))
-        Me.cb_ShadowPlay.UseVisualStyleBackColor = True
-        '
-        'cb_NvvHCI
-        '
-        Me.cb_NvvHCI.AutoSize = True
-        Me.cb_NvvHCI.Location = New System.Drawing.Point(538, 349)
-        Me.cb_NvvHCI.Name = "cb_NvvHCI"
-        Me.cb_NvvHCI.Size = New System.Drawing.Size(113, 19)
-        Me.cb_NvvHCI.TabIndex = 13
-        Me.cb_NvvHCI.Text = "Remove NvvHCI" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10)
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvvHCI, "Removes the NVIDIA Virtual Host Controller Interface Driver from the driver packa" &
-        "ge." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "It's a Virtual USB Host Controller driver for interaction with the usb po" &
-        "rts on a shield device.")
-        Me.cb_NvvHCI.UseVisualStyleBackColor = True
-        '
-        'cb_DisplayOptimus
-        '
-        Me.cb_DisplayOptimus.AutoSize = True
-        Me.cb_DisplayOptimus.Location = New System.Drawing.Point(15, 242)
-        Me.cb_DisplayOptimus.Name = "cb_DisplayOptimus"
-        Me.cb_DisplayOptimus.Size = New System.Drawing.Size(192, 19)
-        Me.cb_DisplayOptimus.TabIndex = 12
-        Me.cb_DisplayOptimus.Text = "Remove Display Optimus driver"
-        Me.ToolTipHelp.SetToolTip(Me.cb_DisplayOptimus, resources.GetString("cb_DisplayOptimus.ToolTip"))
-        Me.cb_DisplayOptimus.UseVisualStyleBackColor = True
-        '
-        'cb_ShieldWirelessController
-        '
-        Me.cb_ShieldWirelessController.AutoSize = True
-        Me.cb_ShieldWirelessController.Location = New System.Drawing.Point(15, 296)
-        Me.cb_ShieldWirelessController.Name = "cb_ShieldWirelessController"
-        Me.cb_ShieldWirelessController.Size = New System.Drawing.Size(236, 19)
-        Me.cb_ShieldWirelessController.TabIndex = 11
-        Me.cb_ShieldWirelessController.Text = "Remove ShieldWireless Controller driver"
-        Me.ToolTipHelp.SetToolTip(Me.cb_ShieldWirelessController, "Removes the NVIDIA ShieldWireless Controller from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "Contains" &
-        " the driver package that is needed for the NVIDIA Wireless Shield Controller.")
-        Me.cb_ShieldWirelessController.UseVisualStyleBackColor = True
-        '
-        'cb_PhysX
-        '
-        Me.cb_PhysX.AutoSize = True
-        Me.cb_PhysX.Location = New System.Drawing.Point(325, 190)
-        Me.cb_PhysX.Name = "cb_PhysX"
-        Me.cb_PhysX.Size = New System.Drawing.Size(141, 19)
-        Me.cb_PhysX.TabIndex = 10
-        Me.cb_PhysX.Text = "Remove Nvidia PhysX"
-        Me.ToolTipHelp.SetToolTip(Me.cb_PhysX, "Removes the NVIDIA PhysiX from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "PhysX is an open-source rea" &
-        "ltime physics engine middleware SDK developed " & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "by Nvidia as a part of Nvidia Ga" &
-        "meWorks software suite.")
-        Me.cb_PhysX.UseVisualStyleBackColor = True
-        '
-        'cb_NvContainer
-        '
-        Me.cb_NvContainer.AutoSize = True
-        Me.cb_NvContainer.Location = New System.Drawing.Point(15, 323)
-        Me.cb_NvContainer.Name = "cb_NvContainer"
-        Me.cb_NvContainer.Size = New System.Drawing.Size(142, 19)
-        Me.cb_NvContainer.TabIndex = 9
-        Me.cb_NvContainer.Text = "Remove NvContainer "
-        Me.ToolTipHelp.SetToolTip(Me.cb_NvContainer, resources.GetString("cb_NvContainer.ToolTip"))
-        Me.cb_NvContainer.UseVisualStyleBackColor = True
-        '
-        'cb_telemetry
-        '
-        Me.cb_telemetry.AutoSize = True
-        Me.cb_telemetry.Location = New System.Drawing.Point(15, 217)
-        Me.cb_telemetry.Name = "cb_telemetry"
-        Me.cb_telemetry.Size = New System.Drawing.Size(160, 19)
-        Me.cb_telemetry.TabIndex = 8
-        Me.cb_telemetry.Text = "Remove Nvidia Telemetry"
-        Me.ToolTipHelp.SetToolTip(Me.cb_telemetry, resources.GetString("cb_telemetry.ToolTip"))
-        Me.cb_telemetry.UseVisualStyleBackColor = True
-        '
         'cb_clean
         '
         Me.cb_clean.AutoSize = True
-        Me.cb_clean.Location = New System.Drawing.Point(110, 136)
+        Me.cb_clean.Location = New System.Drawing.Point(110, 120)
         Me.cb_clean.Name = "cb_clean"
         Me.cb_clean.Size = New System.Drawing.Size(90, 19)
         Me.cb_clean.TabIndex = 7
@@ -518,7 +223,7 @@ Partial Class frm_options
         'cb_silent
         '
         Me.cb_silent.AutoSize = True
-        Me.cb_silent.Location = New System.Drawing.Point(15, 137)
+        Me.cb_silent.Location = New System.Drawing.Point(15, 120)
         Me.cb_silent.Name = "cb_silent"
         Me.cb_silent.Size = New System.Drawing.Size(89, 19)
         Me.cb_silent.TabIndex = 6
@@ -550,18 +255,6 @@ Partial Class frm_options
         "RGB settings after driver installation.")
         Me.cb_rgb.UseVisualStyleBackColor = True
         '
-        'cb_NVPCF
-        '
-        Me.cb_NVPCF.AutoSize = True
-        Me.cb_NVPCF.Location = New System.Drawing.Point(15, 374)
-        Me.cb_NVPCF.Name = "cb_NVPCF"
-        Me.cb_NVPCF.Size = New System.Drawing.Size(246, 19)
-        Me.cb_NVPCF.TabIndex = 36
-        Me.cb_NVPCF.Text = "Remove Platform Controllers/ Framework"
-        Me.ToolTipHelp.SetToolTip(Me.cb_NVPCF, "Removes the NVIDIA Plattform Controllers and Framework from the driver package." & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) &
-        "" & Global.Microsoft.VisualBasic.ChrW(13) & Global.Microsoft.VisualBasic.ChrW(10) & "It's a driver for some laptops like Acer and mostly not needed")
-        Me.cb_NVPCF.UseVisualStyleBackColor = True
-        '
         'cb_run
         '
         Me.cb_run.AutoSize = True
@@ -581,6 +274,7 @@ Partial Class frm_options
         Me.MetroTabControl1.BorderColor = System.Drawing.Color.FromArgb(CType(CType(240, Byte), Integer), CType(CType(240, Byte), Integer), CType(CType(240, Byte), Integer))
         Me.MetroTabControl1.Controls.Add(Me.TabPage1)
         Me.MetroTabControl1.Controls.Add(Me.TabPage2)
+        Me.MetroTabControl1.Controls.Add(Me.TabPage5)
         Me.MetroTabControl1.Controls.Add(Me.TabPage3)
         Me.MetroTabControl1.Controls.Add(Me.TabPage4)
         Me.MetroTabControl1.Font = New System.Drawing.Font("Segoe UI", 9.0!)
@@ -749,40 +443,14 @@ Partial Class frm_options
         Me.MetroPanelCategory1.BackColor = System.Drawing.Color.Transparent
         Me.MetroPanelCategory1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
         Me.MetroPanelCategory1.BorderColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NVPCF)
-        Me.MetroPanelCategory1.Controls.Add(Me.MetroTrackbar2)
         Me.MetroPanelCategory1.Controls.Add(Me.MetroTrackbar1)
         Me.MetroPanelCategory1.Controls.Add(Me.hea_DriverOptions)
-        Me.MetroPanelCategory1.Controls.Add(Me.hea_Setup)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NVModuleTracker)
         Me.MetroPanelCategory1.Controls.Add(Me.cob_driverType)
         Me.MetroPanelCategory1.Controls.Add(Me.lbl_driverType)
+        Me.MetroPanelCategory1.Controls.Add(Me.lbl_packageHint)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_hotfix)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_nodejs)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_dch)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_FrameViewSDK)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_silent)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NVWMI)
         Me.MetroPanelCategory1.Controls.Add(Me.cb_clean)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_UpdateCore)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_telemetry)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvVAD)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvContainer)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvBackend)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_PhysX)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvAbHub)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_ShieldWirelessController)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_DisplayOptimus)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_MSVCRT)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvvHCI)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NGXCore)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_ShadowPlay)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_DisplayUpdate)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_GFExperience)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_DisplayNView)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_NvCamera)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_PPC)
-        Me.MetroPanelCategory1.Controls.Add(Me.cb_HDAudio)
         Me.MetroPanelCategory1.DefaultColor = System.Drawing.Color.White
         Me.MetroPanelCategory1.Font = New System.Drawing.Font("Segoe UI", 9.0!)
         Me.MetroPanelCategory1.ForeColor = System.Drawing.Color.Black
@@ -794,26 +462,6 @@ Partial Class frm_options
         Me.MetroPanelCategory1.Name = "MetroPanelCategory1"
         Me.MetroPanelCategory1.Size = New System.Drawing.Size(742, 416)
         Me.MetroPanelCategory1.TabIndex = 10
-        '
-        'MetroTrackbar2
-        '
-        Me.MetroTrackbar2.BackColor = System.Drawing.Color.Transparent
-        Me.MetroTrackbar2.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
-        Me.MetroTrackbar2.BorderColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
-        Me.MetroTrackbar2.Enabled = False
-        Me.MetroTrackbar2.GradientColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(163, Byte), Integer))
-        Me.MetroTrackbar2.HoverColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(153, Byte), Integer), CType(CType(255, Byte), Integer))
-        Me.MetroTrackbar2.LeftColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(122, Byte), Integer), CType(CType(204, Byte), Integer))
-        Me.MetroTrackbar2.Location = New System.Drawing.Point(15, 161)
-        Me.MetroTrackbar2.Name = "MetroTrackbar2"
-        Me.MetroTrackbar2.RailWidth = 1
-        Me.MetroTrackbar2.RegionColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(153, Byte), Integer), CType(CType(255, Byte), Integer))
-        Me.MetroTrackbar2.RightColor = System.Drawing.Color.FromArgb(CType(CType(190, Byte), Integer), CType(CType(190, Byte), Integer), CType(CType(190, Byte), Integer))
-        Me.MetroTrackbar2.Size = New System.Drawing.Size(723, 23)
-        Me.MetroTrackbar2.SliderColor = System.Drawing.Color.White
-        Me.MetroTrackbar2.SliderWidth = 5
-        Me.MetroTrackbar2.TabIndex = 35
-        Me.MetroTrackbar2.Value = 100
         '
         'MetroTrackbar1
         '
@@ -846,18 +494,6 @@ Partial Class frm_options
         Me.hea_DriverOptions.Size = New System.Drawing.Size(156, 30)
         Me.hea_DriverOptions.TabIndex = 33
         Me.hea_DriverOptions.Text = "Driver Options"
-        '
-        'hea_Setup
-        '
-        Me.hea_Setup.AutoSize = True
-        Me.hea_Setup.BackColor = System.Drawing.Color.Transparent
-        Me.hea_Setup.Font = New System.Drawing.Font("Segoe UI", 15.75!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
-        Me.hea_Setup.ForeColor = System.Drawing.Color.SteelBlue
-        Me.hea_Setup.Location = New System.Drawing.Point(498, 128)
-        Me.hea_Setup.Name = "hea_Setup"
-        Me.hea_Setup.Size = New System.Drawing.Size(240, 30)
-        Me.hea_Setup.TabIndex = 32
-        Me.hea_Setup.Text = "Setup Package Options"
         '
         'TabPage3
         '
@@ -1067,6 +703,35 @@ Partial Class frm_options
         Me.btn_runTest.Size = New System.Drawing.Size(75, 23)
         Me.btn_runTest.TabIndex = 40
         Me.btn_runTest.Text = "Test"
+        'TabPage5
+        '
+        Me.TabPage5.BackColor = System.Drawing.Color.White
+        Me.TabPage5.Controls.Add(Me.MetroPanelCategory5)
+        Me.TabPage5.ImageIndex = 1
+        Me.TabPage5.Location = New System.Drawing.Point(124, 4)
+        Me.TabPage5.Name = "TabPage5"
+        Me.TabPage5.Size = New System.Drawing.Size(754, 428)
+        Me.TabPage5.TabIndex = 5
+        Me.TabPage5.Text = "Package Options"
+        '
+        'MetroPanelCategory5
+        '
+        Me.MetroPanelCategory5.AccentColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(122, Byte), Integer), CType(CType(204, Byte), Integer))
+        Me.MetroPanelCategory5.BackColor = System.Drawing.Color.Transparent
+        Me.MetroPanelCategory5.BackgroundImageLayout = System.Windows.Forms.ImageLayout.None
+        Me.MetroPanelCategory5.BorderColor = System.Drawing.Color.FromArgb(CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(98, Byte), Integer))
+        Me.MetroPanelCategory5.DefaultColor = System.Drawing.Color.White
+        Me.MetroPanelCategory5.Font = New System.Drawing.Font("Segoe UI", 9.0!)
+        Me.MetroPanelCategory5.ForeColor = System.Drawing.Color.Black
+        Me.MetroPanelCategory5.GradientColor = System.Drawing.Color.White
+        Me.MetroPanelCategory5.GradientPointA = New System.Drawing.Point(0, 0)
+        Me.MetroPanelCategory5.GradientPointB = New System.Drawing.Point(742, 416)
+        Me.MetroPanelCategory5.LineGradientColor = System.Drawing.Color.FromArgb(CType(CType(0, Byte), Integer), CType(CType(98, Byte), Integer), CType(CType(163, Byte), Integer))
+        Me.MetroPanelCategory5.Location = New System.Drawing.Point(6, 6)
+        Me.MetroPanelCategory5.Name = "MetroPanelCategory5"
+        Me.MetroPanelCategory5.Size = New System.Drawing.Size(742, 416)
+        Me.MetroPanelCategory5.TabIndex = 9
+        '
         '
         'frm_options
         '
@@ -1097,6 +762,8 @@ Partial Class frm_options
         Me.MetroPanelCategory3.ResumeLayout(False)
         Me.MetroPanelCategory3.PerformLayout()
         Me.TabPage4.ResumeLayout(False)
+        Me.TabPage5.ResumeLayout(False)
+        Me.MetroPanelCategory5.ResumeLayout(False)
         Me.MetroPanelCategory4.ResumeLayout(False)
         Me.MetroPanelCategory4.PerformLayout()
         Me.ResumeLayout(False)
@@ -1111,52 +778,29 @@ Partial Class frm_options
     Friend WithEvents tb_version As TextBox
     Friend WithEvents cb_silent As CheckBox
     Friend WithEvents cb_clean As CheckBox
-    Friend WithEvents cb_telemetry As CheckBox
     Friend WithEvents cb_rgb As CheckBox
     Friend WithEvents lbl_admin As Label
-    Friend WithEvents cb_dch As CheckBox
     Friend WithEvents ToolTipHelp As ToolTip
-    Friend WithEvents cb_ShadowPlay As CheckBox
-    Friend WithEvents cb_NvvHCI As CheckBox
-    Friend WithEvents cb_DisplayOptimus As CheckBox
-    Friend WithEvents cb_ShieldWirelessController As CheckBox
-    Friend WithEvents cb_PhysX As CheckBox
-    Friend WithEvents cb_NvContainer As CheckBox
-    Friend WithEvents cb_GFExperience As CheckBox
-    Friend WithEvents cb_NVWMI As CheckBox
-    Friend WithEvents cb_UpdateCore As CheckBox
-    Friend WithEvents cb_NvVAD As CheckBox
-    Friend WithEvents cb_NvBackend As CheckBox
-    Friend WithEvents cb_NvAbHub As CheckBox
-    Friend WithEvents cb_nodejs As CheckBox
-    Friend WithEvents cb_MSVCRT As CheckBox
-    Friend WithEvents cb_NGXCore As CheckBox
-    Friend WithEvents cb_DisplayUpdate As CheckBox
-    Friend WithEvents cb_DisplayNView As CheckBox
-    Friend WithEvents cb_PPC As CheckBox
-    Friend WithEvents cb_HDAudio As CheckBox
-    Friend WithEvents cb_NvCamera As CheckBox
     Friend WithEvents cb_hotfix As CheckBox
     Friend WithEvents cob_driverType As MetroComboBox
     Friend WithEvents lbl_driverType As Label
-    Friend WithEvents cb_FrameViewSDK As CheckBox
-    Friend WithEvents cb_NVModuleTracker As CheckBox
+    Friend WithEvents lbl_packageHint As Label
     Friend WithEvents MetroTabControl1 As MetroSuite.MetroTabControl
     Friend WithEvents TabPage1 As TabPage
     Friend WithEvents TabPage2 As TabPage
     Friend WithEvents ImageList1 As ImageList
     Friend WithEvents TabPage3 As TabPage
     Friend WithEvents TabPage4 As TabPage
+    Friend WithEvents TabPage5 As TabPage
+    Friend WithEvents MetroPanelCategory5 As MetroPanelCategory
     Friend WithEvents MetroFormControl As MetroControlBox
     Friend WithEvents MetroPanelCategory1 As MetroPanelCategory
     Friend WithEvents MetroPanelCategory2 As MetroPanelCategory
     Friend WithEvents MetroPanelCategory3 As MetroPanelCategory
-    Friend WithEvents hea_Setup As MetroLabel
     Friend WithEvents hea_Settings As MetroLabel
     Friend WithEvents hea_Schedule As MetroLabel
     Friend WithEvents hea_DriverOptions As MetroLabel
     Friend WithEvents MetroTrackbar1 As MetroTrackbar
-    Friend WithEvents MetroTrackbar2 As MetroTrackbar
     Friend WithEvents MetroTrackbar4 As MetroTrackbar
     Friend WithEvents MetroTrackbar3 As MetroTrackbar
     Friend WithEvents MetroPanelCategory4 As MetroPanelCategory
@@ -1164,7 +808,6 @@ Partial Class frm_options
     Friend WithEvents heaFixes As MetroLabel
     Friend WithEvents cob_intervall As MetroComboBox
     Friend WithEvents cob_rgb As MetroComboBox
-    Friend WithEvents cb_NVPCF As CheckBox
     Friend WithEvents cb_run As CheckBox
     Friend WithEvents tb_runPath As MetroTextbox
     Friend WithEvents btn_chooseApp As MetroButton

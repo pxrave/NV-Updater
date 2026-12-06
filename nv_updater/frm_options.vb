@@ -4,8 +4,10 @@ Imports System.Security.Principal
 Imports System.Windows.Forms.VisualStyles
 Imports MetroSuite
 
-
 Public Class frm_options : Inherits MetroSuite.MetroForm
+
+    ' new "Package Options" page (built in code, see PackageOptionsPanel.vb)
+    Private pkgOptions As PackageOptionsPanel
 
     Private Sub Frm_options_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 
@@ -54,38 +56,21 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         Dim version As String = Settings.Config.update.Version
         Dim silent As Boolean = Settings.Config.update.silent
         Dim clean As Boolean = Settings.Config.update.clean
-        Dim telemetry As Boolean = Settings.Config.update.telemetry
         Dim rgbfix As Boolean = Settings.Config.update.rgbfix
         Dim rgbtoggle As String = Settings.Config.update.rgbtoggle
-        Dim dch As Boolean = Settings.Config.update.dchdriver
         Dim hotfix As Boolean = Settings.Config.update.hotfix
         Dim studio As Boolean = Settings.Config.update.studio
 
-        Dim ShieldWirelessController As Boolean = Settings.Config.update.ShieldWirelessController
-        Dim DisplayOptimus As Boolean = Settings.Config.update.DisplayOptimus
-        Dim ShadowPlay As Boolean = Settings.Config.update.ShadowPlay
-        Dim NvContainer As Boolean = Settings.Config.update.NvContainer
-        Dim NvvHCI As Boolean = Settings.Config.update.NvvHCI
-        Dim PhysX As Boolean = Settings.Config.update.PhysX
-        Dim GFExperience As Boolean = Settings.Config.update.GFExperience
-
-        Dim NvCamera As Boolean = Settings.Config.update.NvCamera
-        Dim HDAudio As Boolean = Settings.Config.update.HDAudio
-        Dim PPC As Boolean = Settings.Config.update.PPC
-        Dim DisplayNView As Boolean = Settings.Config.update.DisplayNView
-        Dim DisplayUpdate As Boolean = Settings.Config.update.DisplayUpdate
-        Dim MSVCRT As Boolean = Settings.Config.update.MSVCRT
-        Dim NGXCore As Boolean = Settings.Config.update.NGXCore
-        Dim nodejs As Boolean = Settings.Config.update.nodejs
-        Dim NvAbHub As Boolean = Settings.Config.update.NvAbHub
-        Dim NvBackend As Boolean = Settings.Config.update.NvBackend
-        Dim NvVAD As Boolean = Settings.Config.update.NvVAD
-        Dim NVWMI As Boolean = Settings.Config.update.NVWMI
-        Dim UpdateCore As Boolean = Settings.Config.update.UpdateCore
-        Dim NVPCF As Boolean = Settings.Config.update.NVPCF
-
-        Dim FrameViewSDK As Boolean = Settings.Config.update.FrameViewSDK
-        Dim NVModuleTracker As Boolean = Settings.Config.update.NVModuleTracker
+        'package options page
+        Dim notebook As Boolean = False
+        Try
+            notebook = IsLaptop()
+        Catch
+        End Try
+        pkgOptions = New PackageOptionsPanel(notebook)
+        pkgOptions.Dock = DockStyle.Fill
+        MetroPanelCategory5.Controls.Add(pkgOptions)
+        pkgOptions.LoadFrom(Settings.Config.update)
 
         'set cb to settings 
         cb_autorun.Checked = autorun
@@ -96,35 +81,9 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         tb_version.Text = version
         cb_silent.Checked = silent
         cb_clean.Checked = clean
-        cb_telemetry.Checked = telemetry
         cb_rgb.Checked = rgbfix
-        cb_dch.Checked = dch
         cb_hotfix.Checked = hotfix
         cob_driverType.SelectedIndex = If(studio, 1, 0)
-        cb_ShieldWirelessController.Checked = ShieldWirelessController
-        cb_ShadowPlay.Checked = ShadowPlay
-        cb_DisplayOptimus.Checked = DisplayOptimus
-        cb_NvContainer.Checked = NvContainer
-        cb_NvvHCI.Checked = NvvHCI
-        cb_PhysX.Checked = PhysX
-        cb_GFExperience.Checked = GFExperience
-
-        cb_NvCamera.Checked = NvCamera
-        cb_HDAudio.Checked = HDAudio
-        cb_PPC.Checked = PPC
-        cb_DisplayNView.Checked = DisplayNView
-        cb_DisplayUpdate.Checked = DisplayUpdate
-        cb_MSVCRT.Checked = MSVCRT
-        cb_NGXCore.Checked = NGXCore
-        cb_nodejs.Checked = nodejs
-        cb_NvAbHub.Checked = NvAbHub
-        cb_NvBackend.Checked = NvBackend
-        cb_NvVAD.Checked = NvVAD
-        cb_NVWMI.Checked = NVWMI
-        cb_UpdateCore.Checked = UpdateCore
-        cb_FrameViewSDK.Checked = FrameViewSDK
-        cb_NVModuleTracker.Checked = NVModuleTracker
-        cb_NVPCF.Checked = NVPCF
 
         'ignore version behavior
         If cb_ignore.Checked = False Then
@@ -183,7 +142,6 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         'auto update
         Settings.Config.application.autoupdate = cb_autoupdate.CheckState
 
-
         'autorun + regedit
         Dim applicationName As String = Application.ProductName
         Dim applicationPath As String = Application.ExecutablePath
@@ -235,14 +193,8 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         'clean
         Settings.Config.update.clean = cb_clean.CheckState
 
-        'telemetry
-        Settings.Config.update.telemetry = cb_telemetry.CheckState
-
         'rgbfix
         Settings.Config.update.rgbfix = cb_rgb.CheckState
-
-        'dchdriver
-        Settings.Config.update.dchdriver = cb_dch.CheckState
 
         'hotfix
         Settings.Config.update.hotfix = cb_hotfix.CheckState
@@ -250,28 +202,8 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
         'Studio driver
         Settings.Config.update.studio = (cob_driverType.SelectedIndex = 1)
 
-
-        'ShieldWirelessController
-        Settings.Config.update.ShieldWirelessController = cb_ShieldWirelessController.CheckState
-
-        'DisplayOptimus
-        Settings.Config.update.DisplayOptimus = cb_DisplayOptimus.CheckState
-
-        'ShadowPlay
-        Settings.Config.update.ShadowPlay = cb_ShadowPlay.CheckState
-
-        'NvContainer
-        Settings.Config.update.NvContainer = cb_NvContainer.CheckState
-
-        'NvvHCI
-        Settings.Config.update.NvvHCI = cb_NvvHCI.CheckState
-
-        'PhysX
-        Settings.Config.update.PhysX = cb_PhysX.CheckState
-
-
-        'GFExperience
-        Settings.Config.update.GFExperience = cb_GFExperience.CheckState
+        'package options (components removed from the installer)
+        pkgOptions.SaveTo(Settings.Config.update)
 
         'timer checkbox handling
         If cob_intervall.Text = "1 hour" Then
@@ -298,74 +230,10 @@ Public Class frm_options : Inherits MetroSuite.MetroForm
             Settings.Config.update.rgbtoggle = "Half"
         End If
 
-        'NvCamera
-        Settings.Config.update.NvCamera = cb_NvCamera.CheckState
-
-        'HDAudio
-        Settings.Config.update.HDAudio = cb_HDAudio.CheckState
-
-        'PPC
-        Settings.Config.update.PPC = cb_PPC.CheckState
-
-        'Display.NView
-        Settings.Config.update.DisplayNView = cb_DisplayNView.CheckState
-
-        'Display.Update
-        Settings.Config.update.DisplayUpdate = cb_DisplayUpdate.CheckState
-
-
-        'MSVCRT
-        Settings.Config.update.MSVCRT = cb_MSVCRT.CheckState
-
-        'NGXCore
-        Settings.Config.update.NGXCore = cb_NGXCore.CheckState
-
-        'nodejs
-        Settings.Config.update.nodejs = cb_nodejs.CheckState
-
-        'NvAbHub
-        Settings.Config.update.NvAbHub = cb_NvAbHub.CheckState
-
-        'NvBackend
-        Settings.Config.update.NvBackend = cb_NvBackend.CheckState
-
-        'NvVAD
-        Settings.Config.update.NvVAD = cb_NvVAD.CheckState
-
-        'NVWMI
-        Settings.Config.update.NVWMI = cb_NVWMI.CheckState
-
-        'NVPCF
-        Settings.Config.update.NVPCF = cb_NVPCF.CheckState
-
-        'Update.Core
-        Settings.Config.update.UpdateCore = cb_UpdateCore.CheckState
-
-        'FrameView SDK
-        Settings.Config.update.FrameViewSDK = cb_FrameViewSDK.CheckState
-
-        'NVModuleTracker
-        Settings.Config.update.NVModuleTracker = cb_NVModuleTracker.CheckState
-
         'save settings
         Settings.Save(Settings.Config)
 
         Me.Close()
-    End Sub
-
-    Private Sub cb_dch_change(sender As Object, e As EventArgs) Handles cb_dch.CheckedChanged
-        'DCH Package check
-        ' Studio drivers are DCH packages, so the Studio option must stay selectable whatever the DCH box says.
-        ' (Before, ticking Studio required unticking DCH, which made the update check end the app.)
-        If cb_dch.CheckState = 1 Then
-            cb_NGXCore.Checked = False
-            cb_NvCamera.Checked = False
-            cb_NGXCore.Enabled = False
-            cb_NvCamera.Enabled = False
-        Else
-            cb_NGXCore.Enabled = True
-            cb_NvCamera.Enabled = True
-        End If
     End Sub
 
     Private Sub cb_run_change(sender As Object, e As EventArgs) Handles cb_run.CheckedChanged

@@ -12,6 +12,8 @@
   <ItemGroup>
     <Compile Include="..\..\nv_updater\DriverService.vb" Link="DriverService.vb" />
     <Compile Include="..\..\nv_updater\Settings.vb" Link="Settings.vb" />
+    <Compile Include="..\..\nv_updater\ComponentCatalog.vb" Link="ComponentCatalog.vb" />
+    <Compile Include="..\..\nv_updater\PackageSettings.vb" Link="PackageSettings.vb" />
   </ItemGroup>
 
 </Project>

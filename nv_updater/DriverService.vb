@@ -66,11 +66,10 @@ Public Module DriverService
     Public Const GpuLookupUrl As String = "https://www.nvidia.com/Download/API/lookupValueSearch.aspx?TypeID=3"
 
     ''' <summary>
-    ''' Builds the lookup URL. Studio drivers are only published as DCH packages, therefore dch is forced to 1
-    ''' for the Studio channel (the old code sent a non-existing dtcid=18 here and the app ended).
+    ''' Builds the lookup URL. Current drivers (Game Ready and Studio) are only published as DCH packages, so dch is
+    ''' always 1 (the old code sent a non-existing dtcid=18 for Studio and the app ended).
     ''' </summary>
-    Public Function BuildLookupUrl(psid As String, pfid As String, osId As String, channel As DriverChannel, dch As Boolean) As String
-        Dim useDch As Boolean = dch OrElse channel = DriverChannel.Studio
+    Public Function BuildLookupUrl(psid As String, pfid As String, osId As String, channel As DriverChannel) As String
         Dim studioFlag As Integer = If(channel = DriverChannel.Studio, 1, 0)
 
         Return AjaxServiceUrl &
@@ -80,7 +79,7 @@ Public Module DriverService
             "&osID=" & Uri.EscapeDataString(osId) &
             "&languageCode=1033" &
             "&beta=0&isWHQL=1&dltype=-1" &
-            "&dch=" & If(useDch, "1", "0") &
+            "&dch=1" &
             "&upCRD=" & studioFlag.ToString(CultureInfo.InvariantCulture) &
             "&qnf=0&sort1=0&numberOfResults=10"
     End Function
@@ -89,9 +88,9 @@ Public Module DriverService
     ''' All query variants to try for one osID, most specific first. The Studio lookup is sensitive to the exact
     ''' parameter set, so after the normal query the same parameters NVIDIA's own driver page sends are tried too.
     ''' </summary>
-    Public Function BuildLookupUrls(psid As String, pfid As String, osId As String, channel As DriverChannel, dch As Boolean) As List(Of String)
+    Public Function BuildLookupUrls(psid As String, pfid As String, osId As String, channel As DriverChannel) As List(Of String)
         Dim urls As New List(Of String)
-        urls.Add(BuildLookupUrl(psid, pfid, osId, channel, dch))
+        urls.Add(BuildLookupUrl(psid, pfid, osId, channel))
 
         Dim studioFlag As Integer = If(channel = DriverChannel.Studio, 1, 0)
         urls.Add(AjaxServiceUrl &

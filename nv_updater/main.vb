@@ -274,7 +274,6 @@ Public Class MyContext
 
             'Log the Driver settings
             Dim channel As DriverChannel = Settings.CurrentChannel()
-            Dim DrvDCH As Boolean = Boolean.Parse(Settings.Config.update.dchdriver)
             Dim DrvHotfix As Boolean = Boolean.Parse(Settings.Config.update.hotfix)
             'hotfixes only exist for the Game Ready branch, never offer one in Studio-only mode
             If channel = DriverChannel.Studio Then DrvHotfix = False
@@ -286,7 +285,6 @@ Public Class MyContext
 
             Log("NVIDIA Update-Check started...")
             Log($"Driver Mode Hotfix = {DrvHotfix}")
-            Log($"Driver Mode DCH = {DrvDCH}")
             Log($"Driver Mode Studio = {(channel = DriverChannel.Studio)}")
 
             OnlineInfo = GetOnlineDriver()
