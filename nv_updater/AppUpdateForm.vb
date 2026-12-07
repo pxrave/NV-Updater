@@ -33,7 +33,7 @@ Public Class AppUpdateForm
         Return If(german, de, en)
     End Function
 
-    Public Sub New(newRelease As AppRelease, currentVersion As Version)
+    Public Sub New(newRelease As AppRelease, installedText As String)
         release = newRelease
 
         Me.Text = T("NV Updater - update available", "NV Updater - Update verfügbar")
@@ -56,7 +56,7 @@ Public Class AppUpdateForm
 
         lblInfo.Location = New Point(16, 44)
         lblInfo.Size = New Size(508, 22)
-        lblInfo.Text = T("Installed: ", "Installiert: ") & currentVersion.ToString(3) & "     " & T("New: ", "Neu: ") & release.Version.ToString(3)
+        lblInfo.Text = T("Installed: ", "Installiert: ") & installedText & "     " & T("New: ", "Neu: ") & release.DisplayName
 
         Dim lblNotes As New Label()
         lblNotes.Location = New Point(16, 76)
@@ -114,7 +114,7 @@ Public Class AppUpdateForm
     End Sub
 
     Private Sub OnSkipClick(sender As Object, e As EventArgs)
-        Settings.Config.application.skipversion = release.Version.ToString()
+        Settings.Config.application.skipversion = release.Tag
         Try
             Settings.Save(Settings.Config)
         Catch ex As Exception

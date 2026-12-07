@@ -9,8 +9,8 @@ Programmordner und startet sich neu.
    aktiv ist) und jederzeit über das Tray-Menü **Check for NV Updater update**.
    Abgefragt wird das JSON `https://api.github.com/repos/pxrave/NV-Updater/releases/latest`
    (nur veröffentlichte Releases, keine Entwürfe und keine Pre-Releases).
-2. **Vergleich.** Die Versionsnummer aus dem Tag (`v0.7.1` wird zu `0.7.1.0`) wird mit der Version des laufenden
-   Programms verglichen. Nur eine höhere Nummer zählt als Update.
+2. **Vergleich.** Der Tag des neuesten Releases wird mit dem Tag des installierten Programms verglichen, bei Tags mit
+   Versionsnummer zusätzlich nach der Nummer (`v0.7.1` wird zu `0.7.1.0`). Regeln: siehe „Ein Release erstellen“.
 3. **Dialog.** Zeigt installierte und neue Version sowie die Release-Notes. Du kannst *Jetzt aktualisieren*,
    *Später* oder *Version überspringen* wählen (die übersprungene Version wird bei der automatischen Prüfung nicht
    mehr angeboten, über das Tray-Menü aber weiterhin).
@@ -37,23 +37,38 @@ Deine Einstellungen liegen in `%AppData%\nv_updater\` und bleiben unberührt. Da
 
 ## Ein Release erstellen
 
-1. Version festlegen und Tag setzen, **genau** in der Form `vMAJOR.MINOR.PATCH`:
-   ```
-   git tag v0.7.1
-   git push origin v0.7.1
-   ```
-2. Der Workflow `.github/workflows/release.yml` setzt die Versionsnummer aus dem Tag in das Programm, führt die Tests aus,
-   baut mit `dotnet publish`, packt `NV-Updater-v0.7.1-win-x64.zip` und legt das Release an.
-3. Installierte Programme melden das Update beim nächsten Start.
+Der Tag-Name ist frei wählbar. Jeder Tag, der gepusht wird, erzeugt ein Release:
 
-**Wichtig:** Die Versionsnummer im Programm kommt aus dem Tag. Ein Build, der nicht aus einem Tag stammt, trägt die
-Nummer aus `nv_updater/My Project/AssemblyInfo.vb` (aktuell `0.7.0.0`). Würde ein Release eine niedrigere oder gleiche
-Nummer als die installierte tragen, wird kein Update angeboten.
+```
+git tag v0.7.1.0        (oder 0.7.1, release-2.5, stable, beta-3 ...)
+git push origin v0.7.1.0
+```
+
+Der Workflow `.github/workflows/release.yml` schreibt den Tag ins Programm, führt die Tests aus, baut mit `dotnet publish`,
+packt `NV-Updater-<tag>-win-x64.zip` (Sonderzeichen im Tag werden im Dateinamen zu `-`) und legt das Release an.
+
+**Wie der Updater entscheidet, ob es ein Update gibt**
+
+| Situation | Ergebnis |
+|---|---|
+| Der neueste Tag ist derselbe wie der des installierten Programms | kein Update |
+| Der neueste Tag enthält eine Versionsnummer (`v0.7.1.0`, `0.8`, `release-2.5`, `NV-Updater_1.0.3-beta`) | Update, wenn die Nummer **höher** ist als die installierte. Ältere Nummern werden nie angeboten. |
+| Der neueste Tag enthält keine Nummer (`stable`, `nightly`, `build-2025-12-08`) | Update, sobald er sich vom installierten Tag unterscheidet (eine Reihenfolge lässt sich hier nicht erkennen) |
+
+Als Versionsnummer gilt die erste Zahl mit 2 bis 4 Teilen im Tag (`1.2`, `1.2.3`, `1.2.3.4`) oder ein Tag, der nur aus einer
+Zahl besteht (`v3`). Daten wie `2025-12-08` zählen nicht als Nummer.
+
+Zusätzlich setzt der Workflow bei Tags mit Nummer die Programmversion (sichtbar im Info-Fenster). Passt die Nummer nicht in
+eine Programmversion (Teile über 65534, etwa `20251207.1`), bleibt die Nummer aus `nv_updater/My Project/AssemblyInfo.vb`
+(aktuell `0.7.0.0`). Der Updater erkennt das installierte Release trotzdem am Tag.
+
+**Neuestes Release:** GitHub bestimmt das „neueste“ Release selbst, es ist das zuletzt erstellte, das weder Entwurf noch
+Pre-Release ist. Der Updater fragt genau dieses ab. Pre-Releases werden nie angeboten.
 
 ## Testen
 
-Das erste Release mit eingebautem Updater (z. B. `v0.7.1`) kann nur von einem Programm erkannt werden, das den Updater
-bereits enthält. Zum Ausprobieren: Release `v0.7.1` erstellen, dann lokal einen Build mit der Nummer `0.7.0.0` starten.
+Das erste Release mit eingebautem Updater kann nur von einem Programm erkannt werden, das den Updater bereits enthält.
+Zum Ausprobieren: ein Release erstellen (z. B. Tag `v0.7.1.0`), dann lokal einen Build starten (Nummer `0.7.0.0`, kein Tag).
 Er muss das Update anbieten.
 
 ## Grenzen

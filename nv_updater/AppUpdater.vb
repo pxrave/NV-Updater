@@ -31,6 +31,7 @@ End Class
 ''' </summary>
 Public Class AppRelease
     Public Property Tag As String = String.Empty
+    ' Nothing when the tag contains no version number (e.g. "stable")
     Public Property Version As Version
     Public Property Name As String = String.Empty
     Public Property Notes As String = String.Empty
@@ -40,6 +41,13 @@ Public Class AppRelease
     Public Property Size As Long
     ' lower case hex, empty when GitHub does not provide a checksum for the file
     Public Property Sha256 As String = String.Empty
+
+    ' text for dialogs: the version number when there is one, otherwise the tag
+    Public ReadOnly Property DisplayName As String
+        Get
+            Return If(Version IsNot Nothing, Version.ToString(If(Version.Revision > 0, 4, 3)), Tag)
+        End Get
+    End Property
 End Class
 
 ''' <summary>
@@ -61,18 +69,28 @@ Public Module AppUpdater
     End Function
 
     ''' <summary>
-    ''' "v0.7.1", "0.7.1", "V1.2" ... -> Version (missing parts are 0). Nothing when the tag has no version number.
+    ''' Version number inside a tag, whatever the tag looks like: "v0.7.1", "0.7.1.0", "release-2.5", "NV-Updater_1.0.3-beta".
+    ''' A dotted number (1 to 4 parts) is taken from anywhere in the tag, a tag that is just a number ("v3") counts too.
+    ''' Missing parts are 0. Nothing for tags without a version ("stable", "nightly", "build-2025-12-08").
     ''' </summary>
     Public Function ParseVersion(tag As String) As Version
         If String.IsNullOrWhiteSpace(tag) Then Return Nothing
-        Dim m As Match = Regex.Match(tag.Trim(), "^[vV]?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:\.(\d+))?")
-        If Not m.Success Then Return Nothing
+        Dim text As String = tag.Trim()
+
+        Dim m As Match = Regex.Match(text, "\d+(?:\.\d+){1,3}")
+        Dim number As String = Nothing
+        If m.Success Then
+            number = m.Value
+        Else
+            Dim only As Match = Regex.Match(text, "^[vV]?(\d+)$")
+            If only.Success Then number = only.Groups(1).Value
+        End If
+        If number Is Nothing Then Return Nothing
+
         Dim parts(3) As Integer
-        For i As Integer = 0 To 3
-            Dim g As Group = m.Groups(i + 1)
-            If g.Success Then
-                If Not Integer.TryParse(g.Value, parts(i)) Then Return Nothing
-            End If
+        Dim pieces As String() = number.Split("."c)
+        For i As Integer = 0 To Math.Min(3, pieces.Length - 1)
+            If Not Integer.TryParse(pieces(i), parts(i)) Then Return Nothing
         Next
         Return New Version(parts(0), parts(1), parts(2), parts(3))
     End Function
@@ -81,6 +99,22 @@ Public Module AppUpdater
         If latest Is Nothing Then Return False
         If current Is Nothing Then Return True
         Return Normalize(latest).CompareTo(Normalize(current)) > 0
+    End Function
+
+    ''' <summary>
+    ''' Decides whether the latest release is an update for the installed build. Tags can be named freely:
+    '''  - same tag: no update
+    '''  - the latest tag has a version number: update only if it is higher than the installed version
+    '''  - the latest tag has no version number (e.g. "stable"): it cannot be ordered, so any different tag counts as an update
+    ''' installedTag is the tag the running build was made from (empty for local builds).
+    ''' </summary>
+    Public Function IsUpdateAvailable(latestTag As String, latestVersion As Version, installedTag As String, installedVersion As Version) As Boolean
+        If String.IsNullOrWhiteSpace(latestTag) Then Return False
+        If Not String.IsNullOrWhiteSpace(installedTag) AndAlso String.Equals(latestTag.Trim(), installedTag.Trim(), StringComparison.OrdinalIgnoreCase) Then Return False
+        If latestVersion Is Nothing Then Return True
+        ' the number inside the installed tag is the most exact information, the assembly version is the fallback
+        Dim installedFromTag As Version = ParseVersion(installedTag)
+        Return IsNewer(latestVersion, If(installedFromTag IsNot Nothing, installedFromTag, installedVersion))
     End Function
 
     Private Function Normalize(v As Version) As Version
@@ -130,8 +164,9 @@ Public Module AppUpdater
             If GetBool(root, "draft") OrElse GetBool(root, "prerelease") Then Return Nothing
 
             Dim tag As String = GetStr(root, "tag_name")
+            If String.IsNullOrWhiteSpace(tag) Then Throw New AppUpdateException("The latest release has no tag name.")
+            ' the version may be Nothing (tags like "stable"): such releases are recognised by their tag
             Dim version As Version = ParseVersion(tag)
-            If version Is Nothing Then Throw New AppUpdateException("The latest release has no usable version number (tag """ & tag & """).")
 
             Dim assets As JsonElement
             If Not root.TryGetProperty("assets", assets) OrElse assets.ValueKind <> JsonValueKind.Array Then

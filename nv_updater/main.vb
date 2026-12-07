@@ -212,20 +212,21 @@ Public Class MyContext
         Try
             Dim release As AppRelease = Await AppUpdateService.CheckAsync()
             Dim current As Version = AppUpdateService.CurrentVersion()
+            Dim installedText As String = If(String.IsNullOrEmpty(BuildInfo.ReleaseTag), current.ToString(3), BuildInfo.ReleaseTag)
 
-            If release Is Nothing OrElse Not AppUpdater.IsNewer(release.Version, current) Then
-                Log("App update check: no newer version (installed " & current.ToString() & ")")
-                If manual Then ShowNotification(Me, New NotificationEventArgs("NV Updater", "You are using the latest version (" & current.ToString(3) & ").", 4000))
+            If release Is Nothing OrElse Not AppUpdater.IsUpdateAvailable(release.Tag, release.Version, BuildInfo.ReleaseTag, current) Then
+                Log("App update check: no newer version (installed " & installedText & ")")
+                If manual Then ShowNotification(Me, New NotificationEventArgs("NV Updater", "You are using the latest version (" & installedText & ").", 4000))
                 Return
             End If
 
-            If Not manual AndAlso release.Version.ToString() = Settings.Config.application.skipversion Then
-                Log("App update check: version " & release.Version.ToString() & " was skipped by the user")
+            If Not manual AndAlso release.Tag = Settings.Config.application.skipversion Then
+                Log("App update check: release " & release.Tag & " was skipped by the user")
                 Return
             End If
 
-            Log("App update check: new version " & release.Version.ToString() & " found")
-            Using dialog As New AppUpdateForm(release, current)
+            Log("App update check: new release " & release.Tag & " found")
+            Using dialog As New AppUpdateForm(release, installedText)
                 dialog.ShowDialog()
             End Using
         Catch ex As Exception
