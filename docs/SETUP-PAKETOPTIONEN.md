@@ -136,6 +136,11 @@ dokumentiert:
 | nvidia-update (ZenitH-AT, `optional-components.cfg`) | Abgleich der klassischen Komponentenliste, Prinzip „Abhängigkeiten aus den `.nvi`-Dateien des Pakets lesen“ |
 | nvdriver-installer (buswedg) | Ordnernamen neuerer Treiber: `NvApp`, `NvDLISR`, `FrameViewSDK` |
 
+**TinyNvidiaUpdateChecker:** Nicht als Quelle für die Empfehlungen verwendet. Es kennt nur einen „Minimal install“ (nur
+der Treiberkern, alles andere entfällt, auch HD-Audio und PhysX) und warnt, dass das für Notebooks nicht taugt. Einzelne
+Komponenten oder Abhängigkeiten gibt es dort nicht. Die Voreinstellung *Minimal* auf dieser Seite ist weniger streng,
+sie behält HD-Audio, PhysX, NGX und den Container, und Notebook-Teile bleiben auf Notebooks erhalten.
+
 **Neu aufgenommen** (aktuelle Treiber ab etwa Version 566): *NVIDIA App*, *NVIDIA App MessageBus*, *NvDLISR*.
 *GeForce Experience* ist als „ältere Treiber“ markiert, weil die NVIDIA App es ersetzt.
 

@@ -47,12 +47,15 @@ Public Class MyContext
     Private WithEvents Sep As New ToolStripSeparator
     Private WithEvents Options As New ToolStripMenuItem("Options", My.Resources.settings16)
     Private WithEvents LocalFile As New ToolStripMenuItem("Install a local driver", My.Resources.file16)
+    Private WithEvents UpdateApp As New ToolStripMenuItem("Check for NV Updater update", My.Resources.updates16)
     Private WithEvents ExitMenu As New ToolStripMenuItem("Exit", My.Resources.end16)
     Private WithEvents CheckDriver As New System.ComponentModel.BackgroundWorker
     Private DriverBackgroundCheck As BackgroundWorker
     Private UpdateBackgroundCheck As BackgroundWorker
     Public Driver As New ArrayList
     Private uTest As Boolean
+    Private appUpdateCheckRunning As Boolean
+    Private appUpdateStartTimer As System.Windows.Forms.Timer
 
     'updatestatus
     Public updState As Boolean = False
@@ -163,6 +166,7 @@ Public Class MyContext
         CMS.Items.Add(Sep)
         CMS.Items.Add(LocalFile)
         CMS.Items.Add(Options)
+        CMS.Items.Add(UpdateApp)
         CMS.Items.Add(ExitMenu)
         TrayIcon.ContextMenuStrip = CMS
 
@@ -183,6 +187,54 @@ Public Class MyContext
             DriverBackgroundCheck.RunWorkerAsync("Auto")
         End If
 
+        'check for a new NV Updater version a few seconds after the start (if enabled in the options)
+        If Settings.Config.application.autoupdate Then
+            appUpdateStartTimer = New System.Windows.Forms.Timer With {.Interval = 8000}
+            AddHandler appUpdateStartTimer.Tick, AddressOf AppUpdateStartTimerTick
+            appUpdateStartTimer.Start()
+        End If
+
+    End Sub
+
+    Private Sub AppUpdateStartTimerTick(sender As Object, e As EventArgs)
+        appUpdateStartTimer.Stop()
+        CheckAppUpdate(False)
+    End Sub
+
+    Private Sub UpdateApp_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles UpdateApp.Click
+        CheckAppUpdate(True)
+    End Sub
+
+    'asks GitHub for the newest release; manual = from the tray menu (always gives feedback)
+    Private Async Sub CheckAppUpdate(manual As Boolean)
+        If appUpdateCheckRunning Then Return
+        appUpdateCheckRunning = True
+        Try
+            Dim release As AppRelease = Await AppUpdateService.CheckAsync()
+            Dim current As Version = AppUpdateService.CurrentVersion()
+
+            If release Is Nothing OrElse Not AppUpdater.IsNewer(release.Version, current) Then
+                Log("App update check: no newer version (installed " & current.ToString() & ")")
+                If manual Then ShowNotification(Me, New NotificationEventArgs("NV Updater", "You are using the latest version (" & current.ToString(3) & ").", 4000))
+                Return
+            End If
+
+            If Not manual AndAlso release.Version.ToString() = Settings.Config.application.skipversion Then
+                Log("App update check: version " & release.Version.ToString() & " was skipped by the user")
+                Return
+            End If
+
+            Log("App update check: new version " & release.Version.ToString() & " found")
+            Using dialog As New AppUpdateForm(release, current)
+                dialog.ShowDialog()
+            End Using
+        Catch ex As Exception
+            Log("App update check failed: " & ex.Message)
+            LogHelper.ErrorLog("App update check failed: " & ex.ToString())
+            If manual Then ShowNotification(Me, New NotificationEventArgs("NV Updater", "The update check failed: " & ex.Message, 6000))
+        Finally
+            appUpdateCheckRunning = False
+        End Try
     End Sub
 
     Private Sub updateTimerTick(sender As Object, e As EventArgs)
@@ -243,7 +295,7 @@ Public Class MyContext
     End Sub
 
     Private Sub HelpMenu_Click(ByVal sender As Object, ByVal e As System.EventArgs) Handles Help.Click
-        Dim url As String = "https://github.com/sysworx/NV-Updater"
+        Dim url As String = AppUpdater.RepositoryUrl()
         ShellStart(url)
     End Sub
 

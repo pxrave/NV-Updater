@@ -14,6 +14,7 @@
     <Compile Include="..\..\nv_updater\Settings.vb" Link="Settings.vb" />
     <Compile Include="..\..\nv_updater\ComponentCatalog.vb" Link="ComponentCatalog.vb" />
     <Compile Include="..\..\nv_updater\PackageSettings.vb" Link="PackageSettings.vb" />
+    <Compile Include="..\..\nv_updater\AppUpdater.vb" Link="AppUpdater.vb" />
   </ItemGroup>
 
 </Project>

@@ -10,6 +10,8 @@ Public Class Settings
         Public Property autorun As Boolean
         Public Property logmode As Boolean
         Public Property autoupdate As Boolean
+        ' version number the user chose to skip in the app update dialog
+        Public Property skipversion As String
         Public Property updatetimer As Integer
     End Class
 

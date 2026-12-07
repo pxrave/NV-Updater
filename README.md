@@ -25,6 +25,8 @@ NV Updater is a free tool designed to simplify the process of updating Nvidia Ge
 * **Studio or Game Ready via a dropdown;** the old DCH switch is gone (current drivers are DCH only).
 * **New "Package Options" page:** every removable installer component with description, dependencies, presets and
   automatic dependency handling. See [docs/SETUP-PAKETOPTIONEN.md](docs/SETUP-PAKETOPTIONEN.md) (German).
+* **Auto-update:** checks the latest GitHub release, downloads the ZIP, replaces the files and restarts the program.
+  See [docs/AUTO-UPDATE.md](docs/AUTO-UPDATE.md) (German).
 * **No more hard exits:** errors are shown as notifications and written to the error log, the tray app keeps running.
 * **More accurate graphics card detection** (e.g. `RTX 4070` is no longer matched to `RTX 4070 Ti SUPER`) and numeric
   driver version comparison.

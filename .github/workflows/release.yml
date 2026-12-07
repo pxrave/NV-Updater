@@ -2,7 +2,7 @@ name: Build and Release
 
 on:
   push:
-    tags: ['v*']          # Release wird bei Tags wie v0.7.0 erstellt
+    tags: ['v*']          # Release wird bei Tags wie v0.7.1 erstellt
   pull_request:           # bei Pull Requests nur bauen und testen
   workflow_dispatch:      # manuell startbar (Actions > Run workflow)
 
@@ -20,12 +20,30 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
+      # Die Versionsnummer des Programms kommt aus dem Tag (v0.7.1 -> 0.7.1.0).
+      # Der Auto-Updater vergleicht genau diese Nummer mit dem neuesten Release.
+      - name: Version aus dem Tag setzen
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "Der Tag muss wie v0.7.1 aussehen, ist aber '${{ github.ref_name }}'." }
+          $file = 'nv_updater/My Project/AssemblyInfo.vb'
+          $lines = Get-Content $file | ForEach-Object {
+            if ($_ -match 'AssemblyVersion\(') { '<Assembly: AssemblyVersion("' + $v + '.0")>' }
+            elseif ($_ -match 'AssemblyFileVersion\(') { '<Assembly: AssemblyFileVersion("' + $v + '.0")>' }
+            else { $_ }
+          }
+          $lines | Set-Content $file -Encoding UTF8
+          Get-Content $file | Select-String 'AssemblyVersion|AssemblyFileVersion'
+
       - name: Tests (Kernlogik)
         run: dotnet run --project tests/CoreTests -c Release
 
       - name: Publish
         run: dotnet publish nv_updater/nv_updater.vbproj -c Release -r win-x64 --self-contained false -o publish
 
+      # Der Auto-Updater erwartet eine ZIP mit "win-x64" im Namen, deren Dateien direkt im Stammordner liegen.
       - name: ZIP erstellen
         shell: pwsh
         run: Compress-Archive -Path publish\* -DestinationPath "NV-Updater-${{ github.ref_name }}-win-x64.zip"

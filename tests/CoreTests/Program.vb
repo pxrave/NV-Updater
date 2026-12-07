@@ -96,6 +96,7 @@ Module Program
 
         SettingsTests.Run()
         CatalogTests.Run()
+        AppUpdaterTests.Run()
 
         Console.WriteLine()
         Console.WriteLine(If(failed = 0, "ALL TESTS PASSED", failed & " TEST(S) FAILED"))
